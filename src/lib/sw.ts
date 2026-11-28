@@ -21,13 +21,13 @@ export function registerServiceWorker(): void {
   const policy = window.trustedTypes?.createPolicy('vault-tasks-sw', {
     createScriptURL: (input) => {
       if (input !== SW_URL) {
-        throw new TypeError(`URL de service worker no permitida: ${input}`)
+        throw new TypeError(`Service worker URL not allowed: ${input}`)
       }
       return input
     },
   })
   const url = policy === undefined ? SW_URL : policy.createScriptURL(SW_URL)
   navigator.serviceWorker.register(url, { scope: './' }).catch((err: unknown) => {
-    console.error('No se pudo registrar el service worker', err)
+    console.error('Service worker registration failed', err)
   })
 }
