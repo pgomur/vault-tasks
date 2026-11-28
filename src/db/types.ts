@@ -12,6 +12,7 @@ export interface SyncMeta<F extends string> {
 
 export const TASK_FIELDS = [
   'projectId',
+  'type',
   'title',
   'notes',
   'status',
@@ -23,11 +24,16 @@ export const TASK_FIELDS = [
 ] as const
 export type TaskField = (typeof TASK_FIELDS)[number]
 
-export type TaskStatus = 'todo' | 'done'
+export const TASK_STATUSES = ['todo', 'doing', 'review', 'done'] as const
+export type TaskStatus = (typeof TASK_STATUSES)[number]
+
+export const TASK_TYPES = ['task', 'bug', 'improvement'] as const
+export type TaskType = (typeof TASK_TYPES)[number]
 export type Priority = 0 | 1 | 2 | 3
 
 export interface Task extends SyncMeta<TaskField> {
   projectId: string | null
+  type: TaskType
   title: string
   notes: string
   status: TaskStatus
@@ -36,6 +42,7 @@ export interface Task extends SyncMeta<TaskField> {
   priority: Priority
   tags: string[]
   order: string
+  createdAt: number
 }
 
 export const PROJECT_FIELDS = ['name', 'color', 'order', 'archivedAt'] as const
