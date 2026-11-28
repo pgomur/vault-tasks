@@ -3,16 +3,16 @@ import { BackupsPage } from '@/routes/backups-page'
 import { ImportPage } from '@/routes/import-page'
 import { RootLayout } from '@/routes/root-layout'
 import { SettingsPage } from '@/routes/settings-page'
-import { AllPage, DonePage, ProjectPage, SearchPage, TagPage, TodayPage, UpcomingPage } from '@/routes/view-pages'
+import { AllPage, CompletedPage, ProjectPage, SearchPage, TagPage, TodayPage, UpcomingPage } from '@/routes/view-pages'
 
 const rootRoute = createRootRoute({ component: RootLayout })
 
-const projectRoute = createRoute({ getParentRoute: () => rootRoute, path: '/proyecto/$projectId' })
-const tagRoute = createRoute({ getParentRoute: () => rootRoute, path: '/etiqueta/$tag' })
+const projectRoute = createRoute({ getParentRoute: () => rootRoute, path: '/project/$projectId' })
+const tagRoute = createRoute({ getParentRoute: () => rootRoute, path: '/tag/$tag' })
 
 const searchRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/buscar',
+  path: '/search',
   validateSearch: (search: Record<string, unknown>): { q: string } => ({
     q: typeof search.q === 'string' ? search.q : '',
   }),
@@ -39,15 +39,15 @@ searchRoute.update({
 
 const routeTree = rootRoute.addChildren([
   createRoute({ getParentRoute: () => rootRoute, path: '/', component: TodayPage }),
-  createRoute({ getParentRoute: () => rootRoute, path: '/proximas', component: UpcomingPage }),
-  createRoute({ getParentRoute: () => rootRoute, path: '/todas', component: AllPage }),
-  createRoute({ getParentRoute: () => rootRoute, path: '/completadas', component: DonePage }),
+  createRoute({ getParentRoute: () => rootRoute, path: '/upcoming', component: UpcomingPage }),
+  createRoute({ getParentRoute: () => rootRoute, path: '/all', component: AllPage }),
+  createRoute({ getParentRoute: () => rootRoute, path: '/completed', component: CompletedPage }),
   projectRoute,
   tagRoute,
   searchRoute,
-  createRoute({ getParentRoute: () => rootRoute, path: '/copias', component: BackupsPage }),
-  createRoute({ getParentRoute: () => rootRoute, path: '/importar', component: ImportPage }),
-  createRoute({ getParentRoute: () => rootRoute, path: '/ajustes', component: SettingsPage }),
+  createRoute({ getParentRoute: () => rootRoute, path: '/backups', component: BackupsPage }),
+  createRoute({ getParentRoute: () => rootRoute, path: '/import', component: ImportPage }),
+  createRoute({ getParentRoute: () => rootRoute, path: '/settings', component: SettingsPage }),
 ])
 
 export const router = createRouter({ routeTree, history: createHashHistory() })
