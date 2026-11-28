@@ -23,6 +23,25 @@
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
+  --sidebar: #fafafa;
+  --brand: #2563eb;
+  --warning: #c2410c;
+  --check: #a3a3a3;
+  --status-todo-bg: #f0f0f0;
+  --status-todo-fg: #525252;
+  --status-todo-dot: #a3a3a3;
+  --status-doing-bg: #e8f0fe;
+  --status-doing-fg: #1d4ed8;
+  --status-doing-dot: #2563eb;
+  --status-review-bg: #f1ebfe;
+  --status-review-fg: #6d28d9;
+  --status-review-dot: #7c3aed;
+  --status-done-bg: #e7f6ec;
+  --status-done-fg: #15803d;
+  --status-done-dot: #16a34a;
+  --type-task: #2563eb;
+  --type-bug: #dc2626;
+  --type-improvement: #16a34a;
 }
 
 .dark {
@@ -44,9 +63,48 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
+  --sidebar: #111112;
+  --brand: #6ea8fe;
+  --warning: #fb923c;
+  --check: #5c5c5c;
+  --status-todo-bg: #232325;
+  --status-todo-fg: #c4c4c4;
+  --status-todo-dot: #737373;
+  --status-doing-bg: #16223a;
+  --status-doing-fg: #93c5fd;
+  --status-doing-dot: #60a5fa;
+  --status-review-bg: #221a36;
+  --status-review-fg: #c4b5fd;
+  --status-review-dot: #a78bfa;
+  --status-done-bg: #12281a;
+  --status-done-fg: #86efac;
+  --status-done-dot: #4ade80;
+  --type-task: #60a5fa;
+  --type-bug: #f87171;
+  --type-improvement: #4ade80;
 }
 
 @theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --color-sidebar: var(--sidebar);
+  --color-brand: var(--brand);
+  --color-warning: var(--warning);
+  --color-check: var(--check);
+  --color-status-todo-bg: var(--status-todo-bg);
+  --color-status-todo-fg: var(--status-todo-fg);
+  --color-status-todo-dot: var(--status-todo-dot);
+  --color-status-doing-bg: var(--status-doing-bg);
+  --color-status-doing-fg: var(--status-doing-fg);
+  --color-status-doing-dot: var(--status-doing-dot);
+  --color-status-review-bg: var(--status-review-bg);
+  --color-status-review-fg: var(--status-review-fg);
+  --color-status-review-dot: var(--status-review-dot);
+  --color-status-done-bg: var(--status-done-bg);
+  --color-status-done-fg: var(--status-done-fg);
+  --color-status-done-dot: var(--status-done-dot);
+  --color-type-task: var(--type-task);
+  --color-type-bug: var(--type-bug);
+  --color-type-improvement: var(--type-improvement);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);

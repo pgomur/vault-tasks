@@ -1,62 +1,27 @@
-import type { ReactElement } from 'react'
-import { Link, Outlet } from '@tanstack/react-router'
-import { ShieldCheck } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
-
-const navLink = 'rounded-md px-3 py-1.5 text-sm text-muted-foreground hover:text-foreground'
-const navActive = { className: 'bg-accent text-foreground' }
-const exactMatch = { exact: true }
+import { Outlet } from '@tanstack/react-router'
+import { type ReactElement, useCallback, useState } from 'react'
+import { AppSidebar } from '@/features/layout/app-sidebar'
+import { MobileHeader, MobileMenu, MobileNav } from '@/features/layout/mobile-chrome'
+import { TaskKeysProvider } from '@/features/tasks/task-keys-provider'
 
 export function RootLayout(): ReactElement {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const openMenu = useCallback(() => {
+    setMenuOpen(true)
+  }, [])
   return (
-    <div className="mx-auto flex min-h-svh max-w-3xl flex-col px-4">
-      <header className="flex items-center justify-between border-b py-3">
-        <span className="font-semibold">vault-tasks</span>
-        <nav className="flex items-center gap-1">
-          <Link to="/" className={navLink} activeProps={navActive} activeOptions={exactMatch}>
-            Tareas
-          </Link>
-          <Link to="/importar" className={navLink} activeProps={navActive}>
-            Importar
-          </Link>
-          <Link to="/ajustes" className={navLink} activeProps={navActive}>
-            Ajustes
-          </Link>
-          <AboutDialog />
-        </nav>
-      </header>
-      <main className="flex-1 py-6">
-        <Outlet />
-      </main>
+    <div className="bg-background text-foreground flex min-h-svh">
+      <aside aria-label="Barra lateral" className="bg-sidebar sticky top-0 hidden h-svh w-64 shrink-0 border-r lg:flex">
+        <AppSidebar />
+      </aside>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <MobileHeader onOpenMenu={openMenu} />
+        <TaskKeysProvider>
+          <Outlet />
+        </TaskKeysProvider>
+      </div>
+      <MobileNav onOpenProjects={openMenu} />
+      <MobileMenu open={menuOpen} onOpenChange={setMenuOpen} />
     </div>
-  )
-}
-
-function AboutDialog(): ReactElement {
-  return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Acerca de vault-tasks">
-          <ShieldCheck />
-        </Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Acerca de vault-tasks</DialogTitle>
-          <DialogDescription>
-            Tus datos viven solo en este navegador. La app no hace peticiones de red. Exporta a un fichero .vtsk cifrado
-            para hacer copias de seguridad o pasar datos a otro dispositivo.
-          </DialogDescription>
-        </DialogHeader>
-      </DialogContent>
-    </Dialog>
   )
 }

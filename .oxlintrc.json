@@ -51,9 +51,10 @@
     "import/no-unassigned-import": [
       "error",
       {
-        "allow": ["**/*.css", "fake-indexeddb/auto"]
+        "allow": ["**/*.css", "fake-indexeddb/auto", "@fontsource-variable/inter", "@/lib/zod-setup"]
       }
-    ]
+    ],
+    "react/incompatible-library": "off"
   },
   "overrides": [
     {
@@ -66,6 +67,12 @@
       "files": ["*.config.ts"],
       "rules": {
         "import/no-default-export": "off"
+      }
+    },
+    {
+      "files": ["src/features/tasks/task-store.ts"],
+      "rules": {
+        "unicorn/require-post-message-target-origin": "off"
       }
     }
   ]

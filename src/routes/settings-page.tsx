@@ -2,6 +2,7 @@ import { type ReactElement, useEffect, useState } from 'react'
 import { db } from '@/db/db'
 import { getDeviceId } from '@/db/device'
 import { isStoragePersisted } from '@/lib/storage'
+import { PageShell } from './page-shell'
 
 function persistedLabel(persisted: boolean | null): string {
   if (persisted === null) {
@@ -20,14 +21,13 @@ export function SettingsPage(): ReactElement {
   }, [])
 
   return (
-    <section className="space-y-6">
-      <h1 className="text-xl font-semibold">Ajustes</h1>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+    <PageShell title="Ajustes">
+      <dl className="grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-[auto_1fr] sm:gap-y-3">
         <dt className="text-muted-foreground">Almacenamiento persistente</dt>
         <dd data-testid="persisted">{persistedLabel(persisted)}</dd>
-        <dt className="text-muted-foreground">Dispositivo</dt>
-        <dd className="font-mono text-xs">{deviceId ?? '…'}</dd>
+        <dt className="text-muted-foreground mt-3 sm:mt-0">Dispositivo</dt>
+        <dd className="font-mono text-xs break-all">{deviceId ?? '…'}</dd>
       </dl>
-    </section>
+    </PageShell>
   )
 }
