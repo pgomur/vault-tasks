@@ -32,8 +32,8 @@ export default defineConfig({
       injectRegister: null,
       includeAssets: ['favicon.svg'],
       manifest: {
-        name: 'vault-tasks',
-        short_name: 'vault-tasks',
+        name: 'Vault Task',
+        short_name: 'Vault Task',
         description: 'A 100% local task manager',
         lang: 'en',
         start_url: './',
@@ -44,7 +44,7 @@ export default defineConfig({
         icons: [
           { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
         file_handlers: [{ action: './#/import', accept: { 'application/x-vtsk': ['.vtsk'] } }],
         launch_handler: { client_mode: 'focus-existing' },
