@@ -10,28 +10,30 @@ afterEach(async () => {
 })
 
 describe('VaultDB', () => {
-  it('guarda y consulta tareas por índice', async () => {
+  it('stores tasks and queries them by index', async () => {
     db = new VaultDB(`test-${crypto.randomUUID()}`)
     const task: Task = {
       id: crypto.randomUUID(),
       projectId: null,
-      title: 'Primera tarea',
+      type: 'task',
+      title: 'First task',
       notes: '',
       status: 'todo',
       completedAt: null,
       dueDate: '2026-12-01',
       priority: 1,
-      tags: ['casa'],
+      tags: ['home'],
       order: 'a0',
       ts: {},
       updatedAt: Date.now(),
+      createdAt: Date.now(),
     }
     await db.tasks.add(task)
     expect(await db.tasks.where('status').equals('todo').count()).toBe(1)
-    expect(await db.tasks.where('tags').equals('casa').first()).toMatchObject({ title: 'Primera tarea' })
+    expect(await db.tasks.where('tags').equals('home').first()).toMatchObject({ title: 'First task' })
   })
 
-  it('crea el deviceId una sola vez', async () => {
+  it('creates the device id only once', async () => {
     db = new VaultDB(`test-${crypto.randomUUID()}`)
     const a = await getDeviceId(db)
     const b = await getDeviceId(db)
