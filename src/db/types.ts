@@ -1,0 +1,54 @@
+export interface Stamp {
+  t: number
+  d: string
+}
+
+export interface SyncMeta<F extends string> {
+  id: string
+  ts: Partial<Record<F, Stamp>>
+  deleted?: Stamp
+  updatedAt: number
+}
+
+export const TASK_FIELDS = [
+  'projectId',
+  'title',
+  'notes',
+  'status',
+  'completedAt',
+  'dueDate',
+  'priority',
+  'tags',
+  'order',
+] as const
+export type TaskField = (typeof TASK_FIELDS)[number]
+
+export type TaskStatus = 'todo' | 'done'
+export type Priority = 0 | 1 | 2 | 3
+
+export interface Task extends SyncMeta<TaskField> {
+  projectId: string | null
+  title: string
+  notes: string
+  status: TaskStatus
+  completedAt: number | null
+  dueDate: string | null
+  priority: Priority
+  tags: string[]
+  order: string
+}
+
+export const PROJECT_FIELDS = ['name', 'color', 'order', 'archivedAt'] as const
+export type ProjectField = (typeof PROJECT_FIELDS)[number]
+
+export interface Project extends SyncMeta<ProjectField> {
+  name: string
+  color: string
+  order: string
+  archivedAt: number | null
+}
+
+export interface MetaEntry {
+  key: 'deviceId' | 'lastExportAt'
+  value: string | number
+}
