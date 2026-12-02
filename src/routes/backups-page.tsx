@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import type { ReactElement } from 'react'
+import { Button } from '@/components/ui/button'
 import { useMessages } from '@/i18n/locale'
 import { PageShell } from './page-shell'
 
@@ -8,9 +9,9 @@ export function BackupsPage(): ReactElement {
   return (
     <PageShell title={m.pages.backupsTitle}>
       <p className="text-muted-foreground text-sm">{m.pages.backupsBody}</p>
-      <Link to="/import" className="text-sm underline underline-offset-4">
-        {m.pages.goToImport}
-      </Link>
+      <Button asChild variant="outline" className="self-start">
+        <Link to="/import">{m.pages.goToImport}</Link>
+      </Button>
     </PageShell>
   )
 }

@@ -1,5 +1,5 @@
-import { type ChangeEvent, type ReactElement, useCallback } from 'react'
-import { selectClass } from '@/features/tasks/form-styles'
+import { type ReactElement, useCallback } from 'react'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import {
   LOCALES,
   LOCALE_NAMES,
@@ -13,22 +13,27 @@ function isPreference(value: string): value is LocalePreference {
   return value === 'auto' || LOCALES.some((locale) => locale === value)
 }
 
-export function LanguageSelect(): ReactElement {
+export function LanguageSelect({ id }: { id: string }): ReactElement {
   const m = useMessages()
   const preference = useLocalePreference()
-  const onChange = useCallback((event: ChangeEvent<HTMLSelectElement>) => {
-    if (isPreference(event.target.value)) {
-      setLocalePreference(event.target.value)
+  const onValueChange = useCallback((value: string) => {
+    if (isPreference(value)) {
+      setLocalePreference(value)
     }
   }, [])
   return (
-    <select id="language" value={preference} onChange={onChange} className={`${selectClass} max-w-72`}>
-      <option value="auto">{m.pages.languageAuto}</option>
-      {LOCALES.map((locale) => (
-        <option key={locale} value={locale} lang={locale}>
-          {LOCALE_NAMES[locale]}
-        </option>
-      ))}
-    </select>
+    <Select value={preference} onValueChange={onValueChange}>
+      <SelectTrigger id={id} className="w-full sm:w-72">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="auto">{m.pages.languageAuto}</SelectItem>
+        {LOCALES.map((locale) => (
+          <SelectItem key={locale} value={locale} lang={locale}>
+            {LOCALE_NAMES[locale]}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   )
 }

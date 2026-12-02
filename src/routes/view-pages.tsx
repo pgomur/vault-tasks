@@ -7,19 +7,19 @@ const UPCOMING_VIEW: View = { kind: 'upcoming' }
 const ALL_VIEW: View = { kind: 'all' }
 const COMPLETED_VIEW: View = { kind: 'completed' }
 
-export function TodayPage(): ReactElement | null {
+export function TodayPage(): ReactElement {
   return <TaskViewPage view={TODAY_VIEW} />
 }
 
-export function UpcomingPage(): ReactElement | null {
+export function UpcomingPage(): ReactElement {
   return <TaskViewPage view={UPCOMING_VIEW} />
 }
 
-export function AllPage(): ReactElement | null {
+export function AllPage(): ReactElement {
   return <TaskViewPage view={ALL_VIEW} />
 }
 
-export function CompletedPage(): ReactElement | null {
+export function CompletedPage(): ReactElement {
   return <TaskViewPage view={COMPLETED_VIEW} />
 }
 
@@ -31,19 +31,19 @@ function readString(source: unknown, key: string): string {
   return typeof value === 'string' ? value : ''
 }
 
-export function ProjectPage({ params }: { params: unknown }): ReactElement | null {
+export function ProjectPage({ params }: { params: unknown }): ReactElement {
   const projectId = readString(params, 'projectId')
   const view = useMemo<View>(() => ({ kind: 'project', projectId }), [projectId])
   return <TaskViewPage view={view} />
 }
 
-export function TagPage({ params }: { params: unknown }): ReactElement | null {
+export function TagPage({ params }: { params: unknown }): ReactElement {
   const tag = readString(params, 'tag')
   const view = useMemo<View>(() => ({ kind: 'tag', tag }), [tag])
   return <TaskViewPage view={view} />
 }
 
-export function SearchPage({ search }: { search: unknown }): ReactElement | null {
+export function SearchPage({ search }: { search: unknown }): ReactElement {
   const query = readString(search, 'q')
   const view = useMemo<View>(() => ({ kind: 'search', query }), [query])
   return <TaskViewPage view={view} />
