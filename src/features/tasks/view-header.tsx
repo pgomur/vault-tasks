@@ -32,13 +32,13 @@ export function ViewHeader({ title, subtitle, onNewTask }: ViewHeaderProps): Rea
 export function NewTaskFab({ onClick }: { onClick: () => void }): ReactElement {
   const m = useMessages()
   return (
-    <button
-      type="button"
+    <Button
+      size="icon"
       onClick={onClick}
       aria-label={m.list.newTask}
-      className="bg-primary text-primary-foreground fixed right-5 bottom-24 z-30 flex size-14 items-center justify-center rounded-2xl shadow-lg lg:hidden"
+      className="fixed right-5 bottom-24 z-30 size-14 rounded-2xl shadow-lg lg:hidden [&_svg:not([class*='size-'])]:size-6"
     >
-      <Plus className="size-6" aria-hidden="true" />
-    </button>
+      <Plus aria-hidden="true" />
+    </Button>
   )
 }

@@ -1,4 +1,6 @@
 import type { ReactElement } from 'react'
+import { ListChecks } from 'lucide-react'
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from '@/components/ui/empty'
 import type { Project } from '@/db/types'
 import { useViewMode } from '@/lib/view-mode'
 import { QuickAdd } from './quick-add'
@@ -33,7 +35,14 @@ export function TaskContent({
     <>
       {model.quickAdd === null ? null : <QuickAdd config={model.quickAdd} />}
       {model.groups.length === 0 ? (
-        <p className="text-muted-foreground px-1 text-sm lg:px-2">{model.emptyText}</p>
+        <Empty className="flex-none border border-dashed">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <ListChecks aria-hidden="true" />
+            </EmptyMedia>
+            <EmptyDescription>{model.emptyText}</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       ) : (
         <TaskGroups
           groups={model.groups}

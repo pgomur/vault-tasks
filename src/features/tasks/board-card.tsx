@@ -1,4 +1,5 @@
 import { type DragEvent, type ReactElement, memo, useCallback } from 'react'
+import { Item } from '@/components/ui/item'
 import type { Project, Task } from '@/db/types'
 import { ProjectDot } from '@/features/projects/project-dot'
 import { useMessages } from '@/i18n/locale'
@@ -61,22 +62,23 @@ function BoardCardView({ task, project, today, selected, onSelect }: BoardCardPr
     [task.id],
   )
   return (
-    <button
-      type="button"
-      draggable
-      onDragStart={onDragStart}
-      onClick={select}
+    <Item
+      asChild
+      variant="outline"
+      size="sm"
       className={cn(
-        'bg-background flex cursor-grab flex-col gap-2 rounded-xl border p-3.5 text-left shadow-xs active:cursor-grabbing lg:rounded-[10px] lg:p-3',
+        'bg-card hover:bg-accent/50 w-full cursor-grab flex-col flex-nowrap items-stretch gap-2 rounded-xl p-3.5 text-left shadow-xs active:cursor-grabbing lg:rounded-[10px] lg:p-3',
         selected && 'border-brand',
       )}
     >
-      <CardHeader task={task} />
-      <span className={cn('leading-snug', task.status === 'done' && 'text-muted-foreground line-through')}>
-        {task.title}
-      </span>
-      <CardFooter task={task} project={project} today={today} />
-    </button>
+      <button type="button" draggable onDragStart={onDragStart} onClick={select}>
+        <CardHeader task={task} />
+        <span className={cn('text-base leading-snug', task.status === 'done' && 'text-muted-foreground line-through')}>
+          {task.title}
+        </span>
+        <CardFooter task={task} project={project} today={today} />
+      </button>
+    </Item>
   )
 }
 

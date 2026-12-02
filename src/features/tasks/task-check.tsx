@@ -1,39 +1,35 @@
-import { Check } from 'lucide-react'
-import { type ReactElement, useCallback } from 'react'
+import { type ReactElement, useCallback, useId } from 'react'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Label } from '@/components/ui/label'
 import { setTaskDone } from '@/db/tasks'
 import type { Task } from '@/db/types'
 import { useMessages } from '@/i18n/locale'
 import { cn } from '@/lib/utils'
 
-function ringClass(task: Task): string {
-  if (task.status === 'done') {
-    return 'border-brand bg-brand text-background'
-  }
-  return task.priority === 1 ? 'border-warning' : 'border-check'
-}
-
 export function TaskCheck({ task }: { task: Task }): ReactElement {
   const m = useMessages()
+  const id = useId()
   const done = task.status === 'done'
-  const toggle = useCallback(() => {
-    void setTaskDone(task.id, !done)
-  }, [task.id, done])
+  const onCheckedChange = useCallback(
+    (checked: boolean | 'indeterminate') => {
+      void setTaskDone(task.id, checked === true)
+    },
+    [task.id],
+  )
   return (
-    <button
-      type="button"
-      onClick={toggle}
-      aria-pressed={done}
-      aria-label={done ? m.list.reopen(task.title) : m.list.complete(task.title)}
-      className="flex size-11 shrink-0 cursor-pointer items-center justify-center lg:size-8"
-    >
-      <span
+    <Label htmlFor={id} className="size-11 shrink-0 cursor-pointer justify-center lg:size-8">
+      <Checkbox
+        id={id}
+        checked={done}
+        onCheckedChange={onCheckedChange}
+        aria-label={done ? m.list.reopen(task.title) : m.list.complete(task.title)}
         className={cn(
-          'flex size-[22px] items-center justify-center rounded-full border-[1.5px] transition-colors lg:size-[18px]',
-          ringClass(task),
+          'size-[22px] rounded-full border-[1.5px] shadow-none lg:size-[18px] dark:bg-transparent',
+          'data-[state=checked]:border-brand data-[state=checked]:bg-brand data-[state=checked]:text-background dark:data-[state=checked]:bg-brand',
+          '[&_svg]:size-3 [&_svg]:stroke-[4] lg:[&_svg]:size-2.5',
+          task.priority === 1 ? 'border-warning' : 'border-check',
         )}
-      >
-        {done ? <Check className="size-3 lg:size-2.5" strokeWidth={4} aria-hidden="true" /> : null}
-      </span>
-    </button>
+      />
+    </Label>
   )
 }

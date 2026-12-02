@@ -13,3 +13,10 @@ export const STATUS_DOT_CLASS: Record<TaskStatus, string> = {
   review: 'bg-status-review-dot',
   done: 'bg-status-done-dot',
 }
+
+export const STATUS_SELECT_CLASS: Record<TaskStatus, string> = {
+  todo: 'dark:bg-status-todo-bg dark:hover:bg-status-todo-bg',
+  doing: 'dark:bg-status-doing-bg dark:hover:bg-status-doing-bg',
+  review: 'dark:bg-status-review-bg dark:hover:bg-status-review-bg',
+  done: 'dark:bg-status-done-bg dark:hover:bg-status-done-bg',
+}

@@ -1,53 +1,35 @@
 import { Columns3, List } from 'lucide-react'
 import { type ReactElement, useCallback } from 'react'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useMessages } from '@/i18n/locale'
 import { cn } from '@/lib/utils'
-import { type ViewMode, setViewMode, useViewMode } from '@/lib/view-mode'
-
-function ToggleButton({
-  mode,
-  active,
-  label,
-  children,
-}: {
-  mode: ViewMode
-  active: boolean
-  label: string
-  children: ReactElement
-}): ReactElement {
-  const select = useCallback(() => {
-    setViewMode(mode)
-  }, [mode])
-  return (
-    <button
-      type="button"
-      onClick={select}
-      aria-pressed={active}
-      className={cn(
-        'flex h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2.5 text-sm font-medium lg:h-7 lg:flex-none lg:rounded-[7px] lg:text-[13px] [&>svg]:size-3.5',
-        active ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground',
-      )}
-    >
-      {children}
-      {label}
-    </button>
-  )
-}
+import { isViewMode, setViewMode, useViewMode } from '@/lib/view-mode'
 
 export function ViewToggle({ className }: { className?: string }): ReactElement {
   const m = useMessages()
   const mode = useViewMode()
+  const onValueChange = useCallback((value: string) => {
+    if (isViewMode(value)) {
+      setViewMode(value)
+    }
+  }, [])
   return (
-    <fieldset
-      className={cn('bg-accent m-0 flex min-w-0 gap-0.5 rounded-[10px] border-0 p-[3px] lg:rounded-[9px]', className)}
+    <ToggleGroup
+      type="single"
+      variant="outline"
+      value={mode}
+      onValueChange={onValueChange}
+      aria-label={m.list.view}
+      className={cn('w-full lg:w-auto', className)}
     >
-      <legend className="sr-only">{m.list.view}</legend>
-      <ToggleButton mode="list" active={mode === 'list'} label={m.list.list}>
+      <ToggleGroupItem value="list" className="h-11 flex-1 px-3 lg:h-8">
         <List aria-hidden="true" />
-      </ToggleButton>
-      <ToggleButton mode="board" active={mode === 'board'} label={m.list.board}>
+        {m.list.list}
+      </ToggleGroupItem>
+      <ToggleGroupItem value="board" className="h-11 flex-1 px-3 lg:h-8">
         <Columns3 aria-hidden="true" />
-      </ToggleButton>
-    </fieldset>
+        {m.list.board}
+      </ToggleGroupItem>
+    </ToggleGroup>
   )
 }
