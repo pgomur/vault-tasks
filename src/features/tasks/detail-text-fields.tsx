@@ -1,9 +1,9 @@
 import { type ChangeEvent, type ReactElement, useCallback, useState } from 'react'
+import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { updateTask } from '@/db/tasks'
 import type { Task } from '@/db/types'
 import { useMessages } from '@/i18n/locale'
-import { fieldLabelClass } from './form-styles'
 
 function useDraft(
   initial: string,
@@ -30,16 +30,16 @@ export function TitleField({ task }: { task: Task }): ReactElement {
   }, [draft, setDraft, task.id, task.title])
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-      <label htmlFor={`title-${task.id}`} className={fieldLabelClass}>
+      <Label htmlFor={`title-${task.id}`} className="text-muted-foreground text-xs">
         {m.detail.title}
-      </label>
-      <textarea
+      </Label>
+      <Textarea
         id={`title-${task.id}`}
         rows={2}
         value={draft}
         onChange={onChange}
         onBlur={save}
-        className="resize-none bg-transparent text-lg leading-snug font-semibold tracking-tight outline-none"
+        className="min-h-0 resize-none border-transparent px-2 py-1 -mx-2 text-lg leading-snug font-semibold tracking-tight shadow-none md:text-lg dark:bg-transparent"
       />
     </div>
   )
@@ -55,9 +55,9 @@ export function NotesField({ task }: { task: Task }): ReactElement {
   }, [draft, task.id, task.notes])
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={`notes-${task.id}`} className={fieldLabelClass}>
+      <Label htmlFor={`notes-${task.id}`} className="text-muted-foreground text-xs">
         {m.detail.notes}
-      </label>
+      </Label>
       <Textarea
         id={`notes-${task.id}`}
         rows={4}

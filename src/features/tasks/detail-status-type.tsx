@@ -1,10 +1,14 @@
-import { type ChangeEvent, type ReactElement, useCallback } from 'react'
+import { type ReactElement, useCallback } from 'react'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { setTaskStatus, updateTask } from '@/db/tasks'
 import { TASK_STATUSES, TASK_TYPES, type Task, type TaskStatus, type TaskType } from '@/db/types'
 import { useMessages } from '@/i18n/locale'
 import { cn } from '@/lib/utils'
-import { fieldLabelClass, selectClass } from './form-styles'
-import { STATUS_BADGE_CLASS } from './task-meta'
+import { STATUS_BADGE_CLASS, STATUS_DOT_CLASS, STATUS_SELECT_CLASS } from './task-meta'
+import { TypeIcon } from './type-icon'
+
+const TRIGGER = 'w-full data-[size=default]:h-11 lg:data-[size=default]:h-9'
 
 function isStatus(value: string): value is TaskStatus {
   return TASK_STATUSES.some((status) => status === value)
@@ -16,57 +20,72 @@ function isType(value: string): value is TaskType {
 
 function StatusSelect({ task }: { task: Task }): ReactElement {
   const m = useMessages()
-  const onStatus = useCallback(
-    (event: ChangeEvent<HTMLSelectElement>) => {
-      if (isStatus(event.target.value)) {
-        void setTaskStatus(task.id, event.target.value)
+  const onValueChange = useCallback(
+    (value: string) => {
+      if (isStatus(value)) {
+        void setTaskStatus(task.id, value)
       }
     },
     [task.id],
   )
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={`status-${task.id}`} className={fieldLabelClass}>
+      <Label htmlFor={`status-${task.id}`} className="text-muted-foreground text-xs">
         {m.detail.status}
-      </label>
-      <select
-        id={`status-${task.id}`}
-        value={task.status}
-        onChange={onStatus}
-        className={cn(selectClass, 'h-11 border-transparent font-semibold lg:h-9', STATUS_BADGE_CLASS[task.status])}
-      >
-        {TASK_STATUSES.map((status) => (
-          <option key={status} value={status}>
-            {m.status[status]}
-          </option>
-        ))}
-      </select>
+      </Label>
+      <Select value={task.status} onValueChange={onValueChange}>
+        <SelectTrigger
+          id={`status-${task.id}`}
+          className={cn(
+            TRIGGER,
+            'border-transparent font-semibold shadow-none [&_svg:not([class*=text-])]:text-current',
+            STATUS_BADGE_CLASS[task.status],
+            STATUS_SELECT_CLASS[task.status],
+          )}
+        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {TASK_STATUSES.map((status) => (
+            <SelectItem key={status} value={status}>
+              <span aria-hidden="true" className={cn('size-2 rounded-full', STATUS_DOT_CLASS[status])} />
+              {m.status[status]}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </div>
   )
 }
 
 function TypeSelect({ task }: { task: Task }): ReactElement {
   const m = useMessages()
-  const onType = useCallback(
-    (event: ChangeEvent<HTMLSelectElement>) => {
-      if (isType(event.target.value)) {
-        void updateTask(task.id, { type: event.target.value })
+  const onValueChange = useCallback(
+    (value: string) => {
+      if (isType(value)) {
+        void updateTask(task.id, { type: value })
       }
     },
     [task.id],
   )
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={`type-${task.id}`} className={fieldLabelClass}>
+      <Label htmlFor={`type-${task.id}`} className="text-muted-foreground text-xs">
         {m.detail.type}
-      </label>
-      <select id={`type-${task.id}`} value={task.type} onChange={onType} className={cn(selectClass, 'h-11 lg:h-9')}>
-        {TASK_TYPES.map((type) => (
-          <option key={type} value={type}>
-            {m.types[type]}
-          </option>
-        ))}
-      </select>
+      </Label>
+      <Select value={task.type} onValueChange={onValueChange}>
+        <SelectTrigger id={`type-${task.id}`} className={TRIGGER}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {TASK_TYPES.map((type) => (
+            <SelectItem key={type} value={type}>
+              <TypeIcon type={type} decorative />
+              {m.types[type]}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </div>
   )
 }

@@ -1,5 +1,8 @@
 import { X } from 'lucide-react'
 import { type ChangeEvent, type KeyboardEvent, type ReactElement, useCallback, useState } from 'react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { updateTask } from '@/db/tasks'
 import type { Task } from '@/db/types'
 import { useMessages } from '@/i18n/locale'
@@ -11,17 +14,18 @@ function TagChip({ task, tag }: { task: Task; tag: string }): ReactElement {
     void updateTask(task.id, { tags: task.tags.filter((t) => t !== tag) })
   }, [task.id, task.tags, tag])
   return (
-    <span className="bg-accent flex items-center gap-1 rounded-full py-0.5 pr-1 pl-2 text-xs">
+    <Badge variant="secondary" className="gap-0.5 rounded-full pr-0.5 font-normal">
       #{tag}
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="icon"
         onClick={remove}
         aria-label={m.detail.removeTag(tag)}
-        className="cursor-pointer rounded-full p-0.5"
+        className="size-5 rounded-full [&_svg:not([class*='size-'])]:size-3"
       >
-        <X className="size-3" aria-hidden="true" />
-      </button>
-    </span>
+        <X aria-hidden="true" />
+      </Button>
+    </Badge>
   )
 }
 
@@ -50,13 +54,13 @@ export function TagsField({ task }: { task: Task }): ReactElement {
       {task.tags.map((tag) => (
         <TagChip key={tag} task={task} tag={tag} />
       ))}
-      <input
+      <Input
         value={draft}
         onChange={onChange}
         onKeyDown={onKeyDown}
         placeholder={m.detail.addTagPlaceholder}
         aria-label={m.detail.addTag}
-        className="placeholder:text-muted-foreground h-7 w-24 rounded-full border border-dashed bg-transparent px-2.5 text-xs outline-none"
+        className="h-7 w-24 rounded-full border-dashed px-2.5 text-xs shadow-none md:text-xs"
       />
     </div>
   )
