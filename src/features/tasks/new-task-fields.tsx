@@ -1,11 +1,13 @@
-import type { ReactElement } from 'react'
-import type { UseFormReturn } from 'react-hook-form'
+import { type ReactElement, useCallback } from 'react'
+import { type UseFormReturn, useController } from 'react-hook-form'
+import { DatePicker } from '@/components/date-picker'
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { TASK_TYPES, type Project } from '@/db/types'
+import type { Project } from '@/db/types'
 import { useMessages } from '@/i18n/locale'
 import { validationMessage } from '@/i18n/validation'
-import { fieldLabelClass, selectClass } from './form-styles'
 import type { NewTaskValues } from './new-task-schema'
+import { PrioritySelect, ProjectSelect, TypeSelect } from './new-task-selects'
 
 type Form = UseFormReturn<NewTaskValues>
 
@@ -13,87 +15,42 @@ function TitleInput({ form }: { form: Form }): ReactElement {
   const m = useMessages()
   const error = validationMessage(m, form.formState.errors.title?.message)
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor="new-task-title" className={fieldLabelClass}>
-        {m.detail.title}
-      </label>
+    <Field data-invalid={error !== null}>
+      <FieldLabel htmlFor="new-task-title">{m.detail.title}</FieldLabel>
       <Input id="new-task-title" autoComplete="off" aria-invalid={error !== null} {...form.register('title')} />
-      {error === null ? null : <p className="text-warning text-xs">{error}</p>}
-    </div>
+      {error === null ? null : <FieldError>{error}</FieldError>}
+    </Field>
   )
 }
 
-function TypeSelect({ form }: { form: Form }): ReactElement {
+function DueInput({ form }: { form: Form }): ReactElement {
   const m = useMessages()
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor="new-task-type" className={fieldLabelClass}>
-        {m.detail.type}
-      </label>
-      <select id="new-task-type" className={selectClass} {...form.register('type')}>
-        {TASK_TYPES.map((type) => (
-          <option key={type} value={type}>
-            {m.types[type]}
-          </option>
-        ))}
-      </select>
-    </div>
+  const { field } = useController({ control: form.control, name: 'dueDate' })
+  const { onChange } = field
+  const onDateChange = useCallback(
+    (value: string | null) => {
+      onChange(value ?? '')
+    },
+    [onChange],
   )
-}
-
-function ProjectSelect({ form, projects }: { form: Form; projects: Project[] }): ReactElement {
-  const m = useMessages()
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor="new-task-project" className={fieldLabelClass}>
-        {m.detail.project}
-      </label>
-      <select id="new-task-project" className={selectClass} {...form.register('projectId')}>
-        <option value="">{m.detail.noProject}</option>
-        {projects.map((project) => (
-          <option key={project.id} value={project.id}>
-            {project.name}
-          </option>
-        ))}
-      </select>
-    </div>
-  )
-}
-
-function DueAndPriority({ form }: { form: Form }): ReactElement {
-  const m = useMessages()
-  return (
-    <>
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="new-task-due" className={fieldLabelClass}>
-          {m.detail.due}
-        </label>
-        <input id="new-task-due" type="date" className={selectClass} {...form.register('dueDate')} />
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="new-task-priority" className={fieldLabelClass}>
-          {m.detail.priority}
-        </label>
-        <select id="new-task-priority" className={selectClass} {...form.register('priority')}>
-          <option value="0">{m.priority.noPriority}</option>
-          <option value="3">P3</option>
-          <option value="2">P2</option>
-          <option value="1">P1</option>
-        </select>
-      </div>
-    </>
+    <Field>
+      <FieldLabel htmlFor="new-task-due">{m.detail.due}</FieldLabel>
+      <DatePicker id="new-task-due" value={field.value === '' ? null : field.value} onChange={onDateChange} />
+    </Field>
   )
 }
 
 export function NewTaskFields({ form, projects }: { form: Form; projects: Project[] }): ReactElement {
   return (
-    <div className="flex flex-col gap-4">
+    <FieldGroup className="gap-4">
       <TitleInput form={form} />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <TypeSelect form={form} />
         <ProjectSelect form={form} projects={projects} />
-        <DueAndPriority form={form} />
+        <DueInput form={form} />
+        <PrioritySelect form={form} />
       </div>
-    </div>
+    </FieldGroup>
   )
 }

@@ -1,5 +1,6 @@
 import { Plus } from 'lucide-react'
-import { type ChangeEvent, type SyntheticEvent, type ReactElement, useCallback, useState } from 'react'
+import { type ChangeEvent, type ReactElement, type SyntheticEvent, useCallback, useState } from 'react'
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
 import { createTask } from '@/db/tasks'
 import { useMessages } from '@/i18n/locale'
 import type { ViewModel } from './views'
@@ -22,19 +23,20 @@ export function QuickAdd({ config }: { config: NonNullable<ViewModel['quickAdd']
     [title, config.defaults],
   )
   return (
-    <form
-      onSubmit={onSubmit}
-      className="text-muted-foreground focus-within:border-ring flex h-11 items-center gap-3 rounded-[10px] border px-3.5"
-    >
-      <Plus className="size-4 shrink-0" aria-hidden="true" />
-      <input
-        value={title}
-        onChange={onChange}
-        placeholder={config.placeholder}
-        aria-label={m.list.addTask}
-        enterKeyHint="done"
-        className="text-foreground placeholder:text-muted-foreground h-full min-w-0 flex-1 bg-transparent outline-none"
-      />
+    <form onSubmit={onSubmit}>
+      <InputGroup className="h-11 rounded-[10px] shadow-none">
+        <InputGroupAddon className="pl-3.5">
+          <Plus aria-hidden="true" />
+        </InputGroupAddon>
+        <InputGroupInput
+          value={title}
+          onChange={onChange}
+          placeholder={config.placeholder}
+          aria-label={m.list.addTask}
+          enterKeyHint="done"
+          className="text-base md:text-sm"
+        />
+      </InputGroup>
     </form>
   )
 }

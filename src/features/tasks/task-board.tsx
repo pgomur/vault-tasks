@@ -1,4 +1,5 @@
 import { type DragEvent, type ReactElement, useCallback, useMemo, useState } from 'react'
+import { Card } from '@/components/ui/card'
 import { setTaskStatus } from '@/db/tasks'
 import { TASK_STATUSES, type Project, type Task, type TaskStatus } from '@/db/types'
 import { useMessages } from '@/i18n/locale'
@@ -69,12 +70,12 @@ function BoardColumn({ status, tasks, projectsById, today, selectedId, onSelect 
     [projectsById, today, selectedId, onSelect],
   )
   return (
-    <div
+    <Card
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
       onDrop={onDrop}
       className={cn(
-        'bg-sidebar flex w-[300px] shrink-0 snap-start flex-col gap-1 rounded-[14px] border p-2.5 lg:w-auto lg:rounded-xl',
+        'bg-sidebar w-[300px] shrink-0 snap-start gap-1 rounded-[14px] p-2.5 shadow-none lg:w-auto lg:rounded-xl',
         over && 'border-brand',
       )}
     >
@@ -91,7 +92,7 @@ function BoardColumn({ status, tasks, projectsById, today, selectedId, onSelect 
           className="-mx-1 max-h-[calc(100svh-17rem)] px-1 lg:max-h-[calc(100svh-12rem)]"
         />
       </section>
-    </div>
+    </Card>
   )
 }
 
