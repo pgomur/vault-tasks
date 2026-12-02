@@ -1,47 +1,73 @@
 import { useSyncExternalStore } from 'react'
 
 export type Theme = 'light' | 'dark'
+export type ThemePreference = Theme | 'system'
+
+export const THEME_PREFERENCES: readonly ThemePreference[] = ['light', 'dark', 'system']
 
 const STORAGE_KEY = 'vault-tasks:theme'
 const listeners = new Set<() => void>()
+const darkQuery = globalThis.matchMedia('(prefers-color-scheme: dark)')
 
-function readStored(): Theme | null {
+function readStored(): ThemePreference {
   try {
     const value = localStorage.getItem(STORAGE_KEY)
-    return value === 'light' || value === 'dark' ? value : null
+    return value === 'light' || value === 'dark' ? value : 'system'
   } catch {
-    return null
+    return 'system'
   }
 }
 
-function systemTheme(): Theme {
-  return globalThis.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+let preference: ThemePreference = readStored()
+
+function resolve(value: ThemePreference): Theme {
+  if (value !== 'system') {
+    return value
+  }
+  return darkQuery.matches ? 'dark' : 'light'
 }
 
-let current: Theme = readStored() ?? systemTheme()
-
-export function applyTheme(theme: Theme = current): void {
+export function applyTheme(theme: Theme = resolve(preference)): void {
   document.documentElement.classList.toggle('dark', theme === 'dark')
   document.documentElement.style.colorScheme = theme
 }
 
-function persist(theme: Theme): boolean {
+function persist(value: ThemePreference): boolean {
   try {
-    localStorage.setItem(STORAGE_KEY, theme)
+    if (value === 'system') {
+      localStorage.removeItem(STORAGE_KEY)
+    } else {
+      localStorage.setItem(STORAGE_KEY, value)
+    }
     return true
   } catch {
     return false
   }
 }
 
-export function setTheme(theme: Theme): void {
-  current = theme
-  applyTheme(theme)
-  persist(theme)
+function notify(): void {
   for (const listener of listeners) {
     listener()
   }
 }
+
+export function isThemePreference(value: string): value is ThemePreference {
+  return THEME_PREFERENCES.some((option) => option === value)
+}
+
+export function setThemePreference(value: ThemePreference): void {
+  preference = value
+  persist(value)
+  applyTheme()
+  notify()
+}
+
+darkQuery.addEventListener('change', () => {
+  if (preference === 'system') {
+    applyTheme()
+    notify()
+  }
+})
 
 function subscribe(listener: () => void): () => void {
   listeners.add(listener)
@@ -50,6 +76,6 @@ function subscribe(listener: () => void): () => void {
   }
 }
 
-export function useTheme(): Theme {
-  return useSyncExternalStore(subscribe, () => current)
+export function useThemePreference(): ThemePreference {
+  return useSyncExternalStore(subscribe, () => preference)
 }

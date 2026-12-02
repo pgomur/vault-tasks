@@ -1,10 +1,11 @@
 import type { ReactElement } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
-import { Field, FieldContent, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Field, FieldGroup, FieldLabel, FieldSeparator, FieldTitle } from '@/components/ui/field'
 import { useMessages } from '@/i18n/locale'
 import { LanguageSelect } from './language-select'
 import { PageShell } from './page-shell'
 import { SettingsInfo } from './settings-info'
+import { ThemeSelect } from './theme-select'
 
 export function SettingsPage(): ReactElement {
   const m = useMessages()
@@ -13,10 +14,13 @@ export function SettingsPage(): ReactElement {
       <Card>
         <CardContent>
           <FieldGroup>
-            <Field orientation="responsive" className="sm:items-center">
-              <FieldContent>
-                <FieldLabel htmlFor="language">{m.pages.language}</FieldLabel>
-              </FieldContent>
+            <Field orientation="responsive">
+              <FieldTitle id="theme-label">{m.pages.theme}</FieldTitle>
+              <ThemeSelect labelledBy="theme-label" />
+            </Field>
+            <FieldSeparator />
+            <Field orientation="responsive">
+              <FieldLabel htmlFor="language">{m.pages.language}</FieldLabel>
               <LanguageSelect id="language" />
             </Field>
             <SettingsInfo />

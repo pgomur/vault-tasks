@@ -2,7 +2,6 @@ import type { ReactElement } from 'react'
 import { Sidebar, SidebarContent, SidebarHeader } from '@/components/ui/sidebar'
 import { useMessages } from '@/i18n/locale'
 import { Brand } from './brand'
-import { SearchBox } from './search-box'
 import { SidebarBottom } from './sidebar-bottom'
 import { SidebarNav } from './sidebar-nav'
 import { SidebarProjects } from './sidebar-projects'
@@ -14,9 +13,8 @@ export function AppSidebar(): ReactElement {
   const { projects, counts } = useSidebarData()
   return (
     <Sidebar mobileTitle={m.nav.menu} mobileDescription={m.nav.sidebar}>
-      <SidebarHeader className="gap-3 px-3 pt-4">
+      <SidebarHeader className="px-3 pt-5 pb-3">
         <Brand />
-        <SearchBox />
       </SidebarHeader>
       <SidebarContent>
         <SidebarNav counts={counts} />

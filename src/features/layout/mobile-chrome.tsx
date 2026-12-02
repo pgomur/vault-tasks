@@ -4,7 +4,6 @@ import { type ReactElement, useCallback } from 'react'
 import { Button } from '@/components/ui/button'
 import { SidebarTrigger, useSidebar } from '@/components/ui/sidebar'
 import { useMessages } from '@/i18n/locale'
-import { ThemeToggle } from './theme-toggle'
 
 const TAB =
   'h-full flex-col gap-0.5 rounded-lg text-[11px] font-normal text-muted-foreground [&_svg:not([class*=size-])]:size-5'
@@ -13,9 +12,8 @@ const ACTIVE_TAB = 'font-medium text-foreground [&_svg]:text-brand'
 export function MobileHeader(): ReactElement {
   const m = useMessages()
   return (
-    <header className="flex items-center justify-between px-2 pt-3 lg:hidden">
+    <header className="flex items-center px-2 pt-3 lg:hidden">
       <SidebarTrigger aria-label={m.nav.openMenu} className="size-11" />
-      <ThemeToggle />
     </header>
   )
 }

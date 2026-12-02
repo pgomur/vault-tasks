@@ -39,7 +39,7 @@ test('creates a project and adds tasks from its view', async ({ page }) => {
 test.describe('mobile', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
-  test('opens details as a bottom sheet and toggles the theme', async ({ page, cspViolations }) => {
+  test('opens details as a bottom sheet and reaches settings from the menu', async ({ page, cspViolations }) => {
     await page.goto('/')
     await page.getByRole('textbox', { name: 'Add a task' }).fill('Buy bread')
     await page.getByRole('textbox', { name: 'Add a task' }).press('Enter')
@@ -48,9 +48,10 @@ test.describe('mobile', () => {
     await page.getByRole('button', { name: 'Done' }).click()
     await expect(page.getByRole('dialog')).toBeHidden()
 
-    const dark = await page.evaluate(() => document.documentElement.classList.contains('dark'))
-    await page.getByRole('button', { name: /Switch to (?:light|dark) mode/u }).click()
-    expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(!dark)
+    await page.getByRole('button', { name: 'Open menu' }).click()
+    await page.getByRole('link', { name: 'Settings' }).click()
+    await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible()
+    await expect(page.getByRole('dialog')).toBeHidden()
     expect(await cspViolations()).toEqual([])
   })
 })
