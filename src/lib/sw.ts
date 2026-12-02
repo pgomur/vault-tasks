@@ -1,16 +1,4 @@
-interface TrustedTypePolicyFactory {
-  createPolicy(
-    name: string,
-    rules: { createScriptURL: (input: string) => string },
-  ): {
-    createScriptURL(input: string): string
-  }
-}
-declare global {
-  interface Window {
-    trustedTypes?: TrustedTypePolicyFactory
-  }
-}
+import { createPolicy } from './trusted-types'
 
 const SW_URL = './sw.js'
 
@@ -18,7 +6,7 @@ export function registerServiceWorker(): void {
   if (!('serviceWorker' in navigator)) {
     return
   }
-  const policy = window.trustedTypes?.createPolicy('vault-tasks-sw', {
+  const policy = createPolicy('vault-tasks-sw', {
     createScriptURL: (input) => {
       if (input !== SW_URL) {
         throw new TypeError(`Service worker URL not allowed: ${input}`)

@@ -2,6 +2,10 @@ import { useSyncExternalStore } from 'react'
 
 export type ViewMode = 'list' | 'board'
 
+export function isViewMode(value: string): value is ViewMode {
+  return value === 'list' || value === 'board'
+}
+
 const STORAGE_KEY = 'vault-tasks:view-mode'
 const listeners = new Set<() => void>()
 

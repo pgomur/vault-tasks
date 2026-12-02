@@ -15,7 +15,7 @@ test('the board groups by status, supports drag and drop and status changes from
       .first(),
   ).toBeVisible()
 
-  await page.getByRole('button', { name: 'Board' }).click()
+  await page.getByRole('radio', { name: 'Board' }).click()
   const todo = page.getByRole('region', { name: 'To do' })
   const doing = page.getByRole('region', { name: 'In progress' })
   await expect(todo).toContainText('Fix the VAT calculation')
@@ -25,8 +25,10 @@ test('the board groups by status, supports drag and drop and status changes from
 
   await doing.getByRole('button', { name: /Fix the VAT calculation/u }).click()
   const details = page.getByRole('complementary', { name: 'Task details' })
-  await details.getByLabel('Status').selectOption('review')
-  await details.getByLabel('Type').selectOption('bug')
+  await details.getByLabel('Status').click()
+  await page.getByRole('option', { name: 'In review' }).click()
+  await details.getByLabel('Type').click()
+  await page.getByRole('option', { name: 'Bug' }).click()
   const review = page.getByRole('region', { name: 'In review' })
   await expect(review).toContainText('Fix the VAT calculation')
   await expect(review.getByLabel('Bug')).toBeVisible()

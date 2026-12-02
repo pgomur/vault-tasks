@@ -10,15 +10,15 @@ test('creating, editing and completing a task survives a reload', async ({ page,
   const details = page.getByRole('complementary', { name: 'Task details' })
   await details.getByLabel('Title').fill('Call the plumber about the leak')
   await details.getByLabel('Title').press('Tab')
-  await expect(page.getByRole('main').getByText('Call the plumber about the leak', { exact: true })).toBeVisible()
-  await details.getByRole('button', { name: 'P1' }).click()
-  await expect(details.getByRole('button', { name: 'P1' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: /^Call the plumber about the leak/u })).toBeVisible()
+  await details.getByRole('radio', { name: 'P1' }).click()
+  await expect(details.getByRole('radio', { name: 'P1' })).toHaveAttribute('aria-checked', 'true')
 
   await page.reload()
   await expect(page.getByText('Call the plumber about the leak', { exact: true })).toBeVisible()
   await expect(page.getByText('Priority 1')).toBeAttached()
 
-  await page.getByRole('button', { name: 'Complete: Call the plumber about the leak' }).click()
+  await page.getByRole('checkbox', { name: 'Complete: Call the plumber about the leak' }).click()
   await expect(page.getByRole('region', { name: 'Completed' })).toContainText('Call the plumber about the leak')
   expect(await cspViolations()).toEqual([])
 })
@@ -68,5 +68,28 @@ test('can create a task after deleting the last one', async ({ page, cspViolatio
   await page.getByRole('dialog', { name: 'New task' }).getByLabel('Title').fill('Final task')
   await page.getByRole('button', { name: 'Create task' }).click()
   await expect(page.getByRole('main').getByText('Final task', { exact: true })).toBeVisible()
+  expect(await cspViolations()).toEqual([])
+})
+
+test('picks and clears a due date with the calendar', async ({ page, cspViolations }) => {
+  await page.goto('/#/all')
+  const quickAdd = page.getByRole('textbox', { name: 'Add a task' })
+  await quickAdd.fill('Renew passport')
+  await quickAdd.press('Enter')
+  await page.getByRole('main').getByText('Renew passport', { exact: true }).click()
+  const details = page.getByRole('complementary', { name: 'Task details' })
+  const due = details.getByLabel('Due date')
+  await expect(due).toHaveText('Pick a date')
+
+  await due.click()
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /^Today/u })
+    .click()
+  await expect(due).toHaveText(/^Today/u)
+
+  await due.click()
+  await page.getByRole('button', { name: 'Clear date' }).click()
+  await expect(due).toHaveText('Pick a date')
   expect(await cspViolations()).toEqual([])
 })
