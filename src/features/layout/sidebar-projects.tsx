@@ -1,71 +1,77 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useMatchRoute } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
 import { type ReactElement, Suspense, useCallback, useMemo, useState } from 'react'
-import { Button } from '@/components/ui/button'
+import {
+  SidebarGroup,
+  SidebarGroupAction,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from '@/components/ui/sidebar'
 import type { Project } from '@/db/types'
 import { ProjectDot } from '@/features/projects/project-dot'
 import { LazyNewProjectDialog } from '@/features/tasks/lazy-dialogs'
 import { useMessages } from '@/i18n/locale'
-import { navLinkClass, sectionTitleClass } from './nav-styles'
+import { GROUP_LABEL, NAV_BADGE, NAV_ITEM } from './nav-styles'
+import { useCloseOnNavigate } from './use-close-on-navigate'
 
 interface SidebarProjectsProps {
   projects: Project[]
   counts: ReadonlyMap<string, number>
-  onNavigate?: (() => void) | undefined
 }
 
-function ProjectLink({
-  project,
-  count,
-  onNavigate,
-}: {
-  project: Project
-  count: number
-  onNavigate?: (() => void) | undefined
-}): ReactElement {
+function ProjectItem({ project, count }: { project: Project; count: number }): ReactElement {
+  const matchRoute = useMatchRoute()
+  const onNavigate = useCloseOnNavigate()
   const params = useMemo(() => ({ projectId: project.id }), [project.id])
+  const active = matchRoute({ to: '/project/$projectId', params }) !== false
   return (
-    <Link to="/project/$projectId" params={params} onClick={onNavigate} className={navLinkClass}>
-      <span className="flex size-4 items-center justify-center">
-        <ProjectDot color={project.color} />
-      </span>
-      <span className="text-foreground truncate">{project.name}</span>
-      {count === 0 ? null : <span className="ml-auto text-xs">{count}</span>}
-    </Link>
+    <SidebarMenuItem>
+      <SidebarMenuButton asChild isActive={active} className={NAV_ITEM}>
+        <Link to="/project/$projectId" params={params} onClick={onNavigate}>
+          <span className="flex size-[18px] items-center justify-center">
+            <ProjectDot color={project.color} />
+          </span>
+          <span className="truncate">{project.name}</span>
+        </Link>
+      </SidebarMenuButton>
+      {count === 0 ? null : <SidebarMenuBadge className={NAV_BADGE}>{count}</SidebarMenuBadge>}
+    </SidebarMenuItem>
   )
 }
 
-export function SidebarProjects({ projects, counts, onNavigate }: SidebarProjectsProps): ReactElement {
+export function SidebarProjects({ projects, counts }: SidebarProjectsProps): ReactElement {
   const m = useMessages()
   const [open, setOpen] = useState(false)
   const openDialog = useCallback(() => {
     setOpen(true)
   }, [])
   return (
-    <section aria-labelledby="sidebar-projects" className="flex flex-col gap-0.5">
-      <div className="flex items-center justify-between pr-1">
-        <h2 id="sidebar-projects" className={sectionTitleClass}>
-          {m.nav.projects}
-        </h2>
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={openDialog}
-          aria-label={m.nav.newProject}
-          className="text-muted-foreground size-7"
-        >
-          <Plus aria-hidden="true" />
-        </Button>
-      </div>
-      {projects.length === 0 ? <p className="text-muted-foreground px-2.5 py-1 text-xs">{m.nav.noProjects}</p> : null}
-      {projects.map((project) => (
-        <ProjectLink key={project.id} project={project} count={counts.get(project.id) ?? 0} onNavigate={onNavigate} />
-      ))}
+    <SidebarGroup>
+      <SidebarGroupLabel asChild className={GROUP_LABEL}>
+        <h2>{m.nav.projects}</h2>
+      </SidebarGroupLabel>
+      <SidebarGroupAction onClick={openDialog} aria-label={m.nav.newProject}>
+        <Plus aria-hidden="true" />
+      </SidebarGroupAction>
+      <SidebarGroupContent>
+        {projects.length === 0 ? (
+          <p className="text-muted-foreground px-2 py-1 text-[13px]">{m.nav.noProjects}</p>
+        ) : null}
+        <SidebarMenu>
+          {projects.map((project) => (
+            <ProjectItem key={project.id} project={project} count={counts.get(project.id) ?? 0} />
+          ))}
+        </SidebarMenu>
+      </SidebarGroupContent>
       {open ? (
         <Suspense fallback={null}>
           <LazyNewProjectDialog open onOpenChange={setOpen} />
         </Suspense>
       ) : null}
-    </section>
+    </SidebarGroup>
   )
 }

@@ -1,11 +1,14 @@
 import { useNavigate } from '@tanstack/react-router'
 import { Search } from 'lucide-react'
 import { type ChangeEvent, type ReactElement, type SyntheticEvent, useCallback, useState } from 'react'
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
 import { useMessages } from '@/i18n/locale'
+import { useCloseOnNavigate } from './use-close-on-navigate'
 
-export function SearchBox({ onNavigate }: { onNavigate?: (() => void) | undefined }): ReactElement {
+export function SearchBox(): ReactElement {
   const m = useMessages()
   const navigate = useNavigate()
+  const closeOnNavigate = useCloseOnNavigate()
   const [query, setQuery] = useState('')
   const onChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
     setQuery(event.target.value)
@@ -14,26 +17,27 @@ export function SearchBox({ onNavigate }: { onNavigate?: (() => void) | undefine
     (event: SyntheticEvent<HTMLFormElement>) => {
       event.preventDefault()
       void navigate({ to: '/search', search: { q: query } })
-      onNavigate?.()
+      closeOnNavigate()
     },
-    [navigate, query, onNavigate],
+    [navigate, query, closeOnNavigate],
   )
   return (
     <search>
-      <form
-        onSubmit={onSubmit}
-        className="bg-background text-muted-foreground focus-within:border-ring flex h-[34px] items-center gap-2 rounded-lg border px-2.5"
-      >
-        <Search className="size-4 shrink-0" aria-hidden="true" />
-        <input
-          type="search"
-          value={query}
-          onChange={onChange}
-          placeholder={m.nav.search}
-          aria-label={m.nav.searchTasks}
-          enterKeyHint="search"
-          className="text-foreground placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-sm outline-none"
-        />
+      <form onSubmit={onSubmit}>
+        <InputGroup className="bg-background dark:bg-background h-9">
+          <InputGroupAddon>
+            <Search aria-hidden="true" />
+          </InputGroupAddon>
+          <InputGroupInput
+            type="search"
+            value={query}
+            onChange={onChange}
+            placeholder={m.nav.search}
+            aria-label={m.nav.searchTasks}
+            enterKeyHint="search"
+            className="text-[15px] md:text-[15px]"
+          />
+        </InputGroup>
       </form>
     </search>
   )

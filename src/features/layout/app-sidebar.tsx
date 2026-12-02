@@ -1,22 +1,29 @@
 import type { ReactElement } from 'react'
+import { Sidebar, SidebarContent, SidebarHeader } from '@/components/ui/sidebar'
+import { useMessages } from '@/i18n/locale'
 import { Brand } from './brand'
 import { SearchBox } from './search-box'
-import { SidebarFooter } from './sidebar-footer'
+import { SidebarBottom } from './sidebar-bottom'
 import { SidebarNav } from './sidebar-nav'
 import { SidebarProjects } from './sidebar-projects'
 import { SidebarTags } from './sidebar-tags'
 import { useSidebarData } from './use-sidebar-data'
 
-export function AppSidebar({ onNavigate }: { onNavigate?: () => void }): ReactElement {
+export function AppSidebar(): ReactElement {
+  const m = useMessages()
   const { projects, counts } = useSidebarData()
   return (
-    <div className="flex h-full w-full flex-col gap-5 overflow-y-auto px-3 py-4">
-      <Brand />
-      <SearchBox onNavigate={onNavigate} />
-      <SidebarNav counts={counts} onNavigate={onNavigate} />
-      <SidebarProjects projects={projects} counts={counts.byProject} onNavigate={onNavigate} />
-      <SidebarTags tags={counts.tags} onNavigate={onNavigate} />
-      <SidebarFooter taskCount={counts.alive} onNavigate={onNavigate} />
-    </div>
+    <Sidebar mobileTitle={m.nav.menu} mobileDescription={m.nav.sidebar}>
+      <SidebarHeader className="gap-3 px-3 pt-4">
+        <Brand />
+        <SearchBox />
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarNav counts={counts} />
+        <SidebarProjects projects={projects} counts={counts.byProject} />
+        <SidebarTags tags={counts.tags} />
+      </SidebarContent>
+      <SidebarBottom taskCount={counts.alive} />
+    </Sidebar>
   )
 }

@@ -26,7 +26,7 @@ export function NewProjectDialog({
   const submit = useFormSubmit(form, onValid)
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent aria-describedby={undefined} closeLabel={m.common.close}>
+      <DialogContent aria-describedby={undefined} showCloseButton={false}>
         <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
           <DialogHeader>
             <DialogTitle>{m.newProject.title}</DialogTitle>

@@ -1,6 +1,5 @@
-export const navLinkClass =
-  'text-muted-foreground hover:text-foreground flex h-[34px] items-center gap-2.5 rounded-lg px-2.5 text-sm data-[status=active]:bg-accent data-[status=active]:font-medium data-[status=active]:text-foreground [&[data-status=active]>svg]:text-brand [&>svg]:size-4 [&>svg]:shrink-0'
+export const NAV_ITEM = 'h-9 gap-2.5 text-[15px] [&>svg]:size-[18px] data-[active=true]:[&>svg]:text-brand'
 
-export const sectionTitleClass = 'text-muted-foreground px-2.5 text-xs font-medium'
+export const NAV_BADGE = 'text-muted-foreground text-[13px] font-normal peer-data-[size=default]/menu-button:top-2'
 
-export const EXACT = { exact: true } as const
+export const GROUP_LABEL = 'text-[13px]'

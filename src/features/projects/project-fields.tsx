@@ -1,48 +1,51 @@
 import { type ReactElement, useMemo } from 'react'
-import type { UseFormRegisterReturn, UseFormReturn } from 'react-hook-form'
+import { type UseFormReturn, useController } from 'react-hook-form'
+import { Field, FieldError, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { COLOR_NAMES, PROJECT_COLORS, type ProjectColor } from '@/db/projects'
-import { fieldLabelClass } from '@/features/tasks/form-styles'
 import { useMessages } from '@/i18n/locale'
 import { validationMessage } from '@/i18n/validation'
 import type { ProjectValues } from './project-form'
 
-function ColorSwatch({ color, field }: { color: ProjectColor; field: UseFormRegisterReturn<'color'> }): ReactElement {
+function ColorSwatch({ color }: { color: ProjectColor }): ReactElement {
   const m = useMessages()
   const style = useMemo(() => ({ backgroundColor: color }), [color])
   return (
-    <label className="relative flex size-9 cursor-pointer items-center justify-center">
-      <input type="radio" value={color} className="peer sr-only" {...field} />
-      <span className="sr-only">{m.colors[COLOR_NAMES[color]]}</span>
-      <span
-        aria-hidden="true"
-        className="peer-checked:ring-foreground peer-focus-visible:ring-ring ring-offset-background size-6 rounded-full ring-offset-2 peer-checked:ring-2 peer-focus-visible:ring-2"
-        style={style}
-      />
-    </label>
+    <RadioGroupItem
+      value={color}
+      aria-label={m.colors[COLOR_NAMES[color]]}
+      style={style}
+      className="ring-offset-background data-[state=checked]:ring-foreground size-7 cursor-pointer border-0 shadow-none ring-offset-2 data-[state=checked]:ring-2 [&_svg]:fill-white [&_svg]:text-white"
+    />
   )
 }
 
 export function ProjectFields({ form }: { form: UseFormReturn<ProjectValues> }): ReactElement {
   const m = useMessages()
   const error = validationMessage(m, form.formState.errors.name?.message)
+  const { field: color } = useController({ control: form.control, name: 'color' })
   return (
     <>
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="new-project-name" className={fieldLabelClass}>
-          {m.newProject.name}
-        </label>
+      <Field data-invalid={error !== null}>
+        <FieldLabel htmlFor="new-project-name">{m.newProject.name}</FieldLabel>
         <Input id="new-project-name" autoComplete="off" aria-invalid={error !== null} {...form.register('name')} />
-        {error === null ? null : <p className="text-warning text-xs">{error}</p>}
-      </div>
-      <fieldset className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0">
-        <legend className={fieldLabelClass}>{m.newProject.color}</legend>
-        <div className="flex flex-wrap gap-1">
-          {PROJECT_COLORS.map((color) => (
-            <ColorSwatch key={color} color={color} field={form.register('color')} />
+        {error === null ? null : <FieldError>{error}</FieldError>}
+      </Field>
+      <FieldSet>
+        <FieldLegend variant="label">{m.newProject.color}</FieldLegend>
+        <RadioGroup
+          name={color.name}
+          value={color.value}
+          onValueChange={color.onChange}
+          aria-label={m.newProject.color}
+          className="flex flex-wrap gap-3 px-1"
+        >
+          {PROJECT_COLORS.map((value) => (
+            <ColorSwatch key={value} color={value} />
           ))}
-        </div>
-      </fieldset>
+        </RadioGroup>
+      </FieldSet>
     </>
   )
 }

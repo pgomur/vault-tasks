@@ -1,44 +1,41 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useMatchRoute } from '@tanstack/react-router'
 import { type ReactElement, useMemo } from 'react'
+import { Badge } from '@/components/ui/badge'
+import { SidebarGroup, SidebarGroupContent, SidebarGroupLabel } from '@/components/ui/sidebar'
 import type { TagCount } from '@/features/tasks/task-aggregates'
 import { useMessages } from '@/i18n/locale'
-import { sectionTitleClass } from './nav-styles'
+import { GROUP_LABEL } from './nav-styles'
+import { useCloseOnNavigate } from './use-close-on-navigate'
 
-function TagLink({ tag, onNavigate }: { tag: string; onNavigate?: (() => void) | undefined }): ReactElement {
+function TagLink({ tag }: { tag: string }): ReactElement {
+  const matchRoute = useMatchRoute()
+  const onNavigate = useCloseOnNavigate()
   const params = useMemo(() => ({ tag }), [tag])
+  const active = matchRoute({ to: '/tag/$tag', params }) !== false
   return (
-    <Link
-      to="/tag/$tag"
-      params={params}
-      onClick={onNavigate}
-      className="text-muted-foreground hover:text-foreground data-[status=active]:bg-accent data-[status=active]:text-foreground rounded-full border px-2 py-0.5 text-xs"
-    >
-      #{tag}
-    </Link>
+    <Badge asChild variant={active ? 'secondary' : 'outline'} className="text-muted-foreground text-[13px] font-normal">
+      <Link to="/tag/$tag" params={params} onClick={onNavigate}>
+        #{tag}
+      </Link>
+    </Badge>
   )
 }
 
-export function SidebarTags({
-  tags,
-  onNavigate,
-}: {
-  tags: TagCount[]
-  onNavigate?: (() => void) | undefined
-}): ReactElement | null {
+export function SidebarTags({ tags }: { tags: TagCount[] }): ReactElement | null {
   const m = useMessages()
   if (tags.length === 0) {
     return null
   }
   return (
-    <section aria-labelledby="sidebar-tags" className="flex flex-col gap-1.5">
-      <h2 id="sidebar-tags" className={sectionTitleClass}>
-        {m.nav.tags}
-      </h2>
-      <div className="flex flex-wrap gap-1.5 px-2.5">
+    <SidebarGroup>
+      <SidebarGroupLabel asChild className={GROUP_LABEL}>
+        <h2>{m.nav.tags}</h2>
+      </SidebarGroupLabel>
+      <SidebarGroupContent className="flex flex-wrap gap-1.5 px-2">
         {tags.map(({ tag }) => (
-          <TagLink key={tag} tag={tag} onNavigate={onNavigate} />
+          <TagLink key={tag} tag={tag} />
         ))}
-      </div>
-    </section>
+      </SidebarGroupContent>
+    </SidebarGroup>
   )
 }

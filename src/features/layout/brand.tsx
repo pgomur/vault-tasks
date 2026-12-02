@@ -5,13 +5,13 @@ import { ThemeToggle } from './theme-toggle'
 export function Brand(): ReactElement {
   return (
     <div className="flex items-center justify-between pl-2">
-      <span className="flex items-center gap-2.5 font-semibold tracking-[-0.01em]">
-        <span className="bg-foreground text-background flex size-[26px] items-center justify-center rounded-[7px]">
-          <LogoMark className="size-[18px]" />
+      <span className="flex items-center gap-2.5 text-xl font-semibold tracking-tight">
+        <span className="bg-sidebar-primary text-sidebar-primary-foreground flex size-8 items-center justify-center rounded-lg">
+          <LogoMark className="size-8" />
         </span>
         Vault Task
       </span>
-      <ThemeToggle />
+      <ThemeToggle className="hidden lg:inline-flex" />
     </div>
   )
 }

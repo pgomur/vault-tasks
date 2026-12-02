@@ -1,42 +1,70 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useMatchRoute } from '@tanstack/react-router'
 import { CalendarDays, CircleCheck, List, Sun } from 'lucide-react'
 import type { ReactElement } from 'react'
+import {
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarMenu,
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from '@/components/ui/sidebar'
 import type { SidebarCounts } from '@/features/tasks/task-aggregates'
 import { useMessages } from '@/i18n/locale'
-import { EXACT, navLinkClass } from './nav-styles'
-
-interface SidebarNavProps {
-  counts: SidebarCounts
-  onNavigate?: (() => void) | undefined
-}
+import { NAV_BADGE, NAV_ITEM } from './nav-styles'
+import { useCloseOnNavigate } from './use-close-on-navigate'
 
 function Count({ value }: { value: number }): ReactElement | null {
-  return value === 0 ? null : <span className="text-muted-foreground ml-auto text-xs font-normal">{value}</span>
+  return value === 0 ? null : <SidebarMenuBadge className={NAV_BADGE}>{value}</SidebarMenuBadge>
 }
 
-export function SidebarNav({ counts, onNavigate }: SidebarNavProps): ReactElement {
+export function SidebarNav({ counts }: { counts: SidebarCounts }): ReactElement {
   const m = useMessages()
+  const matchRoute = useMatchRoute()
+  const onNavigate = useCloseOnNavigate()
   return (
-    <nav aria-label={m.nav.views} className="flex flex-col gap-0.5">
-      <Link to="/" activeOptions={EXACT} onClick={onNavigate} className={navLinkClass}>
-        <Sun aria-hidden="true" />
-        {m.nav.today}
-        <Count value={counts.today} />
-      </Link>
-      <Link to="/upcoming" onClick={onNavigate} className={navLinkClass}>
-        <CalendarDays aria-hidden="true" />
-        {m.nav.upcoming}
-        <Count value={counts.upcoming} />
-      </Link>
-      <Link to="/all" onClick={onNavigate} className={navLinkClass}>
-        <List aria-hidden="true" />
-        {m.nav.all}
-        <Count value={counts.all} />
-      </Link>
-      <Link to="/completed" onClick={onNavigate} className={navLinkClass}>
-        <CircleCheck aria-hidden="true" />
-        {m.nav.completed}
-      </Link>
-    </nav>
+    <SidebarGroup>
+      <SidebarGroupContent>
+        <nav aria-label={m.nav.views}>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={matchRoute({ to: '/' }) !== false} className={NAV_ITEM}>
+                <Link to="/" onClick={onNavigate}>
+                  <Sun aria-hidden="true" />
+                  {m.nav.today}
+                </Link>
+              </SidebarMenuButton>
+              <Count value={counts.today} />
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={matchRoute({ to: '/upcoming' }) !== false} className={NAV_ITEM}>
+                <Link to="/upcoming" onClick={onNavigate}>
+                  <CalendarDays aria-hidden="true" />
+                  {m.nav.upcoming}
+                </Link>
+              </SidebarMenuButton>
+              <Count value={counts.upcoming} />
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={matchRoute({ to: '/all' }) !== false} className={NAV_ITEM}>
+                <Link to="/all" onClick={onNavigate}>
+                  <List aria-hidden="true" />
+                  {m.nav.all}
+                </Link>
+              </SidebarMenuButton>
+              <Count value={counts.all} />
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={matchRoute({ to: '/completed' }) !== false} className={NAV_ITEM}>
+                <Link to="/completed" onClick={onNavigate}>
+                  <CircleCheck aria-hidden="true" />
+                  {m.nav.completed}
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </nav>
+      </SidebarGroupContent>
+    </SidebarGroup>
   )
 }
