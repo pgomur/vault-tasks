@@ -11,4 +11,8 @@ describe('CSP', () => {
     expect(CSP_DIRECTIVES['script-src']).not.toContain('unsafe-inline')
     expect(CSP_DIRECTIVES['script-src']).not.toMatch(/'unsafe-eval'/u)
   })
+  it('enforces Trusted Types with named policies only', () => {
+    expect(CSP_DIRECTIVES['require-trusted-types-for']).toBe("'script'")
+    expect(CSP_DIRECTIVES['trusted-types']).toBe('vault-tasks-sw default')
+  })
 })

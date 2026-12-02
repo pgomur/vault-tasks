@@ -10,7 +10,7 @@ export const CSP_DIRECTIVES: Record<string, string> = {
   'worker-src': "'self'",
   'manifest-src': "'self'",
   'require-trusted-types-for': "'script'",
-  'trusted-types': 'vault-tasks-sw',
+  'trusted-types': 'vault-tasks-sw default',
 }
 
 export const CSP = Object.entries(CSP_DIRECTIVES)

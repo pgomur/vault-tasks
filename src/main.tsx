@@ -6,9 +6,11 @@ import { ensurePersistentStorage } from '@/lib/storage'
 import { registerServiceWorker } from '@/lib/sw'
 import { applyLocale } from '@/i18n/locale'
 import { applyTheme } from '@/lib/theme'
+import { installDefaultPolicy } from '@/lib/trusted-types'
 import { router } from '@/router'
 import './index.css'
 
+installDefaultPolicy()
 applyTheme()
 applyLocale()
 void ensurePersistentStorage()

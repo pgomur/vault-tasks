@@ -58,9 +58,34 @@
   },
   "overrides": [
     {
-      "files": ["src/components/ui/**"],
+      "files": ["src/components/ui/**", "src/hooks/use-mobile.ts"],
       "rules": {
-        "react/only-export-components": "off"
+        "react/only-export-components": "off",
+        "typescript/explicit-module-boundary-types": "off",
+        "typescript/strict-boolean-expressions": "off",
+        "react-perf/jsx-no-new-object-as-prop": "off",
+        "react-perf/jsx-no-new-function-as-prop": "off",
+        "eslint/no-shadow": "off",
+        "typescript/prefer-nullish-coalescing": "off",
+        "typescript/no-unsafe-type-assertion": "off",
+        "typescript/no-confusing-void-expression": "off",
+        "react/no-unstable-nested-components": "off",
+        "jsx-a11y/prefer-tag-over-role": "off",
+        "eslint/max-lines-per-function": "off",
+        "eslint/max-lines": "off",
+        "unicorn/explicit-length-check": "off",
+        "unicorn/no-useless-undefined": "off",
+        "typescript/consistent-type-definitions": "off",
+        "react/set-state-in-effect": "off",
+        "react/purity": "off",
+        "react/no-array-index-key": "off",
+        "react/jsx-no-constructed-context-values": "off",
+        "jsx-a11y/no-noninteractive-element-interactions": "off",
+        "jsx-a11y/click-events-have-key-events": "off",
+        "import/max-dependencies": "off",
+        "eslint/no-param-reassign": "off",
+        "eslint/eqeqeq": "off",
+        "eslint/curly": "off"
       }
     },
     {

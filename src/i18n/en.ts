@@ -47,7 +47,6 @@ export const en = {
   common: {
     close: 'Close',
     cancel: 'Cancel',
-    loading: '…',
   },
   nav: {
     sidebar: 'Sidebar',
@@ -131,6 +130,8 @@ export const en = {
     project: 'Project',
     noProject: 'No project',
     due: 'Due date',
+    pickDate: 'Pick a date',
+    clearDate: 'Clear date',
     priority: 'Priority',
     tags: 'Tags',
     created: 'Created',

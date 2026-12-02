@@ -37,7 +37,6 @@ export const es: Messages = {
   common: {
     close: 'Cerrar',
     cancel: 'Cancelar',
-    loading: '…',
   },
   nav: {
     sidebar: 'Barra lateral',
@@ -121,6 +120,8 @@ export const es: Messages = {
     project: 'Proyecto',
     noProject: 'Sin proyecto',
     due: 'Fecha',
+    pickDate: 'Elegir fecha',
+    clearDate: 'Quitar fecha',
     priority: 'Prioridad',
     tags: 'Etiquetas',
     created: 'Creada',
