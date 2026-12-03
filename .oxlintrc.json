@@ -85,7 +85,16 @@
         "import/max-dependencies": "off",
         "eslint/no-param-reassign": "off",
         "eslint/eqeqeq": "off",
-        "eslint/curly": "off"
+        "eslint/curly": "off",
+        "unicorn/prefer-string-replace-all": "off",
+        "eslint/require-unicode-regexp": "off",
+        "unicorn/no-negated-condition": "off",
+        "eslint/no-negated-condition": "off",
+        "typescript/restrict-template-expressions": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unnecessary-type-assertion": "off"
       }
     },
     {

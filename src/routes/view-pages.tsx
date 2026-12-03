@@ -1,14 +1,16 @@
 import { type ReactElement, useMemo } from 'react'
+import { useHomeSettings } from '@/features/tasks/home/home-settings-store'
 import { TaskViewPage } from '@/features/tasks/views/task-view-page'
 import type { View } from '@/features/tasks/views/views'
 
-const TODAY_VIEW: View = { kind: 'today' }
 const UPCOMING_VIEW: View = { kind: 'upcoming' }
 const ALL_VIEW: View = { kind: 'all' }
 const COMPLETED_VIEW: View = { kind: 'completed' }
 
-export function TodayPage(): ReactElement {
-  return <TaskViewPage view={TODAY_VIEW} />
+export function HomePage(): ReactElement {
+  const { sections } = useHomeSettings()
+  const view = useMemo<View>(() => ({ kind: 'home', sections }), [sections])
+  return <TaskViewPage view={view} />
 }
 
 export function UpcomingPage(): ReactElement {

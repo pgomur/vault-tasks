@@ -40,7 +40,7 @@ function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
-function shortDate(iso: string, locale: string): string {
+export function formatShortDate(iso: string, locale: string): string {
   return dateFormat(locale, 'short', { day: 'numeric', month: 'short', timeZone: 'UTC' })
     .format(toUTC(iso))
     .replace('.', '')
@@ -50,6 +50,10 @@ export function toISODate(date: Date): string {
   const month = String(date.getMonth() + 1).padStart(2, '0')
   const day = String(date.getDate()).padStart(2, '0')
   return `${date.getFullYear()}-${month}-${day}`
+}
+
+export function parseISODate(value: string): Date {
+  return new Date(Number(value.slice(0, 4)), Number(value.slice(5, 7)) - 1, Number(value.slice(8, 10)))
 }
 
 export function todayISO(): string {
@@ -74,12 +78,12 @@ export function formatDue(due: string, today: string, labels: DateLabels): strin
   if (diff > 1 && diff < 7) {
     return capitalize(dateFormat(labels.locale, 'weekday', { weekday: 'long', timeZone: 'UTC' }).format(toUTC(due)))
   }
-  return shortDate(due, labels.locale)
+  return formatShortDate(due, labels.locale)
 }
 
 export function formatDueLong(due: string, today: string, labels: DateLabels): string {
   const label = formatDue(due, today, labels)
-  const date = shortDate(due, labels.locale)
+  const date = formatShortDate(due, labels.locale)
   const base = label === date ? date : `${label}, ${date}`
   return daysBetween(today, due) < 0 ? labels.overdue(base) : base
 }

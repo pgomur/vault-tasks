@@ -3,7 +3,7 @@ import { BackupsPage } from '@/routes/backups-page'
 import { ImportPage } from '@/routes/import-page'
 import { RootLayout } from '@/routes/root-layout'
 import { SettingsPage } from '@/routes/settings/settings-page'
-import { AllPage, CompletedPage, ProjectPage, SearchPage, TagPage, TodayPage, UpcomingPage } from '@/routes/view-pages'
+import { AllPage, CompletedPage, ProjectPage, HomePage, SearchPage, TagPage, UpcomingPage } from '@/routes/view-pages'
 
 const rootRoute = createRootRoute({ component: RootLayout })
 
@@ -38,7 +38,7 @@ searchRoute.update({
 })
 
 const routeTree = rootRoute.addChildren([
-  createRoute({ getParentRoute: () => rootRoute, path: '/', component: TodayPage }),
+  createRoute({ getParentRoute: () => rootRoute, path: '/', component: HomePage }),
   createRoute({ getParentRoute: () => rootRoute, path: '/upcoming', component: UpcomingPage }),
   createRoute({ getParentRoute: () => rootRoute, path: '/all', component: AllPage }),
   createRoute({ getParentRoute: () => rootRoute, path: '/completed', component: CompletedPage }),
