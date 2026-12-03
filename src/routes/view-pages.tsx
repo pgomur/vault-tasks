@@ -1,6 +1,6 @@
 import { type ReactElement, useMemo } from 'react'
-import { TaskViewPage } from '@/features/tasks/task-view-page'
-import type { View } from '@/features/tasks/views'
+import { TaskViewPage } from '@/features/tasks/views/task-view-page'
+import type { View } from '@/features/tasks/views/views'
 
 const TODAY_VIEW: View = { kind: 'today' }
 const UPCOMING_VIEW: View = { kind: 'upcoming' }

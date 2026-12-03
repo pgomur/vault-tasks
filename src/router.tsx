@@ -2,7 +2,7 @@ import { createHashHistory, createRootRoute, createRoute, createRouter } from '@
 import { BackupsPage } from '@/routes/backups-page'
 import { ImportPage } from '@/routes/import-page'
 import { RootLayout } from '@/routes/root-layout'
-import { SettingsPage } from '@/routes/settings-page'
+import { SettingsPage } from '@/routes/settings/settings-page'
 import { AllPage, CompletedPage, ProjectPage, SearchPage, TagPage, TodayPage, UpcomingPage } from '@/routes/view-pages'
 
 const rootRoute = createRootRoute({ component: RootLayout })

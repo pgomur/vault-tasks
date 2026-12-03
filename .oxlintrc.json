@@ -95,7 +95,7 @@
       }
     },
     {
-      "files": ["src/features/tasks/task-store.ts"],
+      "files": ["src/features/tasks/store/task-store.ts"],
       "rules": {
         "unicorn/require-post-message-target-origin": "off"
       }
