@@ -8,8 +8,20 @@ export function parsePriority(value: string): Priority | null {
   return PRIORITY_OPTIONS.find((priority) => String(priority) === value) ?? null
 }
 
-export function priorityLabel(priority: Priority, noneLabel: string): string {
-  return priority === 0 ? noneLabel : `P${priority}`
+export interface PriorityNames {
+  high: string
+  medium: string
+  low: string
+}
+
+export function priorityLabel(priority: Priority, noneLabel: string, names: PriorityNames): string {
+  if (priority === 1) {
+    return names.high
+  }
+  if (priority === 2) {
+    return names.medium
+  }
+  return priority === 3 ? names.low : noneLabel
 }
 
 export function priorityTextClass(priority: Priority): string {

@@ -3,7 +3,7 @@ import type { ReactElement } from 'react'
 import type { Task } from '@/db/types'
 import { useMessages } from '@/i18n/locale'
 import { cn } from '@/lib/utils'
-import { priorityTextClass } from './priority'
+import { priorityLabel, priorityTextClass } from './priority'
 
 interface PriorityFlagProps {
   task: Task
@@ -19,7 +19,9 @@ export function PriorityFlag({ task, className, iconClassName }: PriorityFlagPro
       {visible ? (
         <>
           <Flag className={iconClassName} aria-hidden="true" />
-          <span className="sr-only">{m.list.priority(task.priority)}</span>
+          <span className="sr-only">
+            {m.list.priority(priorityLabel(task.priority, m.priority.noPriority, m.priority))}
+          </span>
         </>
       ) : null}
     </span>
