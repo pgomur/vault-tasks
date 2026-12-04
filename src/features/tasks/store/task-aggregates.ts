@@ -14,7 +14,6 @@ export interface TagCount {
 }
 
 export interface SidebarCounts {
-  today: number
   upcoming: number
   all: number
   byProject: ReadonlyMap<string, number>
@@ -66,12 +65,9 @@ export function cloneAggregates(aggregates: TaskAggregates): TaskAggregates {
 }
 
 export function sidebarCounts(aggregates: TaskAggregates, today: string): SidebarCounts {
-  let dueNow = 0
   let upcoming = 0
   for (const [due, count] of aggregates.pendingByDue) {
-    if (due <= today) {
-      dueNow += count
-    } else {
+    if (due > today) {
       upcoming += count
     }
   }
@@ -79,7 +75,6 @@ export function sidebarCounts(aggregates: TaskAggregates, today: string): Sideba
     .map(([tag, count]) => ({ tag, count }))
     .toSorted((a, b) => (a.tag < b.tag ? -1 : Number(a.tag > b.tag)))
   return {
-    today: dueNow,
     upcoming,
     all: aggregates.pending,
     byProject: aggregates.byProject,
