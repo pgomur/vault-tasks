@@ -30,7 +30,8 @@ test('the theme is chosen in settings, persists and can follow the system', asyn
 
 test('the sidebar has no search box or theme button', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible()
-  await expect(page.getByRole('searchbox')).toHaveCount(0)
-  await expect(page.getByRole('button', { name: /mode/u })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Home', level: 1 })).toBeVisible()
+  const sidebar = page.locator('[data-slot="sidebar"]')
+  await expect(sidebar.getByRole('searchbox')).toHaveCount(0)
+  await expect(sidebar.getByRole('button', { name: /mode/u })).toHaveCount(0)
 })

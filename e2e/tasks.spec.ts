@@ -1,38 +1,37 @@
-import { expect, test } from './fixtures.ts'
+import { addTask, expect, test } from './fixtures.ts'
 
 test('creating, editing and completing a task survives a reload', async ({ page, cspViolations }) => {
   await page.goto('/')
-  const quickAdd = page.getByRole('textbox', { name: 'Add a task' })
-  await quickAdd.fill('Call the plumber')
-  await quickAdd.press('Enter')
+  await addTask(page, 'Call the plumber')
 
   await page.getByText('Call the plumber', { exact: true }).click()
   const details = page.getByRole('complementary', { name: 'Task details' })
   await details.getByLabel('Title').fill('Call the plumber about the leak')
   await details.getByLabel('Title').press('Tab')
   await expect(page.getByRole('button', { name: /^Call the plumber about the leak/u })).toBeVisible()
-  await details.getByRole('radio', { name: 'P1' }).click()
-  await expect(details.getByRole('radio', { name: 'P1' })).toHaveAttribute('aria-checked', 'true')
+  await details.getByRole('radio', { name: 'High' }).click()
+  await expect(details.getByRole('radio', { name: 'High' })).toHaveAttribute('aria-checked', 'true')
 
   await page.reload()
   await expect(page.getByText('Call the plumber about the leak', { exact: true })).toBeVisible()
-  await expect(page.getByText('Priority 1')).toBeAttached()
+  await expect(page.getByText('Priority: High')).toBeAttached()
 
   await page.getByRole('checkbox', { name: 'Complete: Call the plumber about the leak' }).click()
-  await expect(page.getByRole('region', { name: 'Completed' })).toContainText('Call the plumber about the leak')
+  await expect(page.getByRole('button', { name: /^Call the plumber about the leak/u })).toBeHidden()
+  await page.getByRole('link', { name: 'Completed' }).click()
+  await expect(page.getByRole('main')).toContainText('Call the plumber about the leak')
   expect(await cspViolations()).toEqual([])
 })
 
 test('creates a project and adds tasks from its view', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'New project' }).click()
-  await page.getByLabel('Name').fill('Home')
+  await page.getByLabel('Name').fill('Household')
   await page.getByRole('button', { name: 'Create project' }).click()
 
-  await page.getByRole('link', { name: 'Home' }).click()
-  await expect(page.getByRole('heading', { name: 'Home', level: 1 })).toBeVisible()
-  await page.getByRole('textbox', { name: 'Add a task' }).fill('Change the light bulb')
-  await page.getByRole('textbox', { name: 'Add a task' }).press('Enter')
+  await page.getByRole('link', { name: 'Household' }).click()
+  await expect(page.getByRole('heading', { name: 'Household', level: 1 })).toBeVisible()
+  await addTask(page, 'Change the light bulb')
   await expect(page.getByRole('region', { name: 'Pending' })).toContainText('Change the light bulb')
 })
 
@@ -41,8 +40,7 @@ test.describe('mobile', () => {
 
   test('opens details as a bottom sheet and reaches settings from the menu', async ({ page, cspViolations }) => {
     await page.goto('/')
-    await page.getByRole('textbox', { name: 'Add a task' }).fill('Buy bread')
-    await page.getByRole('textbox', { name: 'Add a task' }).press('Enter')
+    await addTask(page, 'Buy bread')
     await page.getByText('Buy bread', { exact: true }).click()
     await expect(page.getByRole('dialog', { name: 'Task details' })).toBeVisible()
     await page.getByRole('button', { name: 'Done' }).click()
@@ -58,9 +56,7 @@ test.describe('mobile', () => {
 
 test('can create a task after deleting the last one', async ({ page, cspViolations }) => {
   await page.goto('/')
-  const quickAdd = page.getByRole('textbox', { name: 'Add a task' })
-  await quickAdd.fill('Temporary task')
-  await quickAdd.press('Enter')
+  await addTask(page, 'Temporary task')
   await page.getByRole('main').getByText('Temporary task', { exact: true }).click()
   await page.getByRole('complementary', { name: 'Task details' }).getByRole('button', { name: 'Delete' }).click()
   await expect(page.getByRole('main').getByText('Temporary task', { exact: true })).toBeHidden()
@@ -74,9 +70,7 @@ test('can create a task after deleting the last one', async ({ page, cspViolatio
 
 test('picks and clears a due date with the calendar', async ({ page, cspViolations }) => {
   await page.goto('/#/all')
-  const quickAdd = page.getByRole('textbox', { name: 'Add a task' })
-  await quickAdd.fill('Renew passport')
-  await quickAdd.press('Enter')
+  await addTask(page, 'Renew passport')
   await page.getByRole('main').getByText('Renew passport', { exact: true }).click()
   const details = page.getByRole('complementary', { name: 'Task details' })
   const due = details.getByLabel('Due date')

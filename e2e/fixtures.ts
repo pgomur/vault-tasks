@@ -1,4 +1,4 @@
-import { test as base, expect } from '@playwright/test'
+import { type Page, test as base, expect } from '@playwright/test'
 
 declare global {
   interface Window {
@@ -21,3 +21,11 @@ export const test = base.extend<{ cspViolations: () => Promise<string[]> }>({
 })
 
 export { expect }
+
+export async function addTask(page: Page, title: string): Promise<void> {
+  await page.getByRole('button', { name: 'New task', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'New task' })
+  await dialog.getByLabel('Title').fill(title)
+  await dialog.getByRole('button', { name: 'Create task' }).click()
+  await expect(dialog).toBeHidden()
+}

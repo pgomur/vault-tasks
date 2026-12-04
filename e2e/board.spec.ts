@@ -1,13 +1,11 @@
-import { expect, test } from './fixtures.ts'
+import { addTask, expect, test } from './fixtures.ts'
 
 test('the board groups by status, supports drag and drop and status changes from details', async ({
   page,
   cspViolations,
 }) => {
   await page.goto('/')
-  const quickAdd = page.getByRole('textbox', { name: 'Add a task' })
-  await quickAdd.fill('Fix the VAT calculation')
-  await quickAdd.press('Enter')
+  await addTask(page, 'Fix the VAT calculation')
   await expect(
     page
       .getByRole('main')
@@ -15,6 +13,7 @@ test('the board groups by status, supports drag and drop and status changes from
       .first(),
   ).toBeVisible()
 
+  await page.getByRole('link', { name: 'All', exact: true }).click()
   await page.getByRole('radio', { name: 'Board' }).click()
   const todo = page.getByRole('region', { name: 'To do' })
   const doing = page.getByRole('region', { name: 'In progress' })

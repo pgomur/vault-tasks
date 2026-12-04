@@ -2,7 +2,7 @@ import { expect, test } from './fixtures.ts'
 
 test('follows the browser language and switches to Spanish from settings', async ({ page, cspViolations }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Home', level: 1 })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.lang)).toBe('en')
 
   await page.getByRole('link', { name: 'Settings' }).click()
@@ -12,10 +12,13 @@ test('follows the browser language and switches to Spanish from settings', async
   expect(await page.evaluate(() => document.documentElement.lang)).toBe('es')
 
   await page.reload()
-  await page.getByRole('link', { name: 'Hoy' }).click()
-  await expect(page.getByRole('heading', { name: 'Hoy', level: 1 })).toBeVisible()
-  await page.getByRole('textbox', { name: 'Añadir una tarea' }).fill('Comprar pan')
-  await page.getByRole('textbox', { name: 'Añadir una tarea' }).press('Enter')
+  await page.getByRole('link', { name: 'Inicio' }).click()
+  await expect(page.getByRole('heading', { name: 'Inicio', level: 1 })).toBeVisible()
+  await page.getByRole('button', { name: 'Nueva tarea', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Nueva tarea' })
+  await dialog.getByLabel('Título').fill('Comprar pan')
+  await dialog.getByRole('button', { name: 'Crear tarea' }).click()
+  await expect(dialog).toBeHidden()
   await expect(page.getByRole('checkbox', { name: 'Completar: Comprar pan' })).toBeVisible()
 
   await page.getByRole('link', { name: 'Ajustes' }).click()
@@ -30,7 +33,7 @@ test.describe('Spanish browser', () => {
 
   test('starts in Spanish when the browser is in Spanish', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByRole('heading', { name: 'Hoy', level: 1 })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Inicio', level: 1 })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.lang)).toBe('es')
   })
 })
