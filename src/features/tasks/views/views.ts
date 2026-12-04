@@ -1,12 +1,17 @@
 import type { NewTask } from '@/db/tasks'
 import type { Project, Task } from '@/db/types'
 import type { Messages } from '@/i18n/en'
-import { formatDueLong, formatLongDay, localDayRange } from '@/lib/dates'
+import { addDays, formatDueLong, formatLongDay } from '@/lib/dates'
 import { type TaskIndex, dueKey, firstIndex, NO_DUE } from '@/features/tasks/store/task-index'
-import { idMatchesKey, parseKeyQuery } from '@/features/tasks/keys/task-key'
+import { parseKeyQuery } from '@/features/tasks/keys/task-key'
+import { matchesSearch, normalizeSearch } from '@/features/tasks/shared/search'
+
+export type HomeSections = Readonly<Record<'overdue' | 'today' | 'undated' | 'upcoming', boolean>>
+
+export const UPCOMING_DAYS = 7
 
 export type View =
-  | { kind: 'today' }
+  | { kind: 'home'; sections: HomeSections }
   | { kind: 'upcoming' }
   | { kind: 'all' }
   | { kind: 'completed' }
@@ -19,7 +24,6 @@ export type ViewMessages = Pick<Messages, 'views' | 'dates'>
 export interface TaskGroup {
   id: string
   label: string
-  tone: 'danger' | 'muted'
   tasks: readonly Task[]
 }
 
@@ -28,49 +32,47 @@ export interface ViewModel {
   subtitle: string
   groups: TaskGroup[]
   emptyText: string
-  quickAdd: { placeholder: string; defaults: Omit<NewTask, 'title'> } | null
+  newTask: Omit<NewTask, 'title'>
   tasks: readonly Task[]
 }
 
 type BaseModel = Omit<ViewModel, 'tasks'>
 
-function group(id: string, label: string, tasks: readonly Task[], tone: TaskGroup['tone'] = 'muted'): TaskGroup {
-  return { id, label, tone, tasks }
+function group(id: string, label: string, tasks: readonly Task[]): TaskGroup {
+  return { id, label, tasks }
 }
 
 function nonEmpty(groups: TaskGroup[]): TaskGroup[] {
   return groups.filter((g) => g.tasks.length > 0)
 }
 
-function normalize(text: string): string {
-  return text
-    .normalize('NFD')
-    .replaceAll(/\p{Diacritic}/gu, '')
-    .toLowerCase()
+function homeGroups(index: TaskIndex, today: string, sections: HomeSections, m: ViewMessages): TaskGroup[] {
+  const { pending } = index
+  const todayStart = firstIndex(pending, (t) => dueKey(t) >= today)
+  const todayEnd = firstIndex(pending, (t) => dueKey(t) > today)
+  const lastUpcoming = addDays(today, UPCOMING_DAYS)
+  const upcomingEnd = firstIndex(pending, (t) => dueKey(t) > lastUpcoming)
+  const undatedStart = firstIndex(pending, (t) => dueKey(t) >= NO_DUE)
+  const candidates = [
+    { shown: sections.overdue, group: group('overdue', m.views.overdue, pending.slice(0, todayStart)) },
+    { shown: sections.today, group: group('today', m.views.today, pending.slice(todayStart, todayEnd)) },
+    { shown: sections.undated, group: group('undated', m.views.noDate, pending.slice(undatedStart)) },
+    {
+      shown: sections.upcoming,
+      group: group('upcoming', m.views.nextDays(UPCOMING_DAYS), pending.slice(todayEnd, upcomingEnd)),
+    },
+  ]
+  return nonEmpty(candidates.filter((candidate) => candidate.shown).map((candidate) => candidate.group))
 }
 
-function doneBetween(done: readonly Task[], start: number, end: number): readonly Task[] {
-  const from = firstIndex(done, (t) => (t.completedAt ?? 0) < end)
-  const to = firstIndex(done, (t) => (t.completedAt ?? 0) < start)
-  return done.slice(from, to)
-}
-
-function todayView(index: TaskIndex, today: string, m: ViewMessages): BaseModel {
-  const todayStart = firstIndex(index.pending, (t) => dueKey(t) >= today)
-  const todayEnd = firstIndex(index.pending, (t) => dueKey(t) > today)
-  const overdue = index.pending.slice(0, todayStart)
-  const dueToday = index.pending.slice(todayStart, todayEnd)
-  const [start, end] = localDayRange(today)
+function homeView(index: TaskIndex, today: string, sections: HomeSections, m: ViewMessages): BaseModel {
+  const groups = homeGroups(index, today, sections, m)
   return {
-    title: m.views.today,
-    subtitle: m.views.todaySubtitle(formatLongDay(today, m.dates.locale), overdue.length + dueToday.length),
-    groups: nonEmpty([
-      group('overdue', m.views.overdue, overdue, 'danger'),
-      group('today', m.views.today, dueToday),
-      group('completed', m.views.completed, doneBetween(index.done, start, end)),
-    ]),
+    title: m.views.home,
+    subtitle: formatLongDay(today, m.dates.locale),
+    groups,
     emptyText: m.views.emptyToday,
-    quickAdd: { placeholder: m.views.addToToday, defaults: { dueDate: today } },
+    newTask: { dueDate: today },
   }
 }
 
@@ -99,7 +101,7 @@ function upcomingView(index: TaskIndex, today: string, m: ViewMessages): BaseMod
     subtitle: m.views.taskCount(upcoming.length),
     groups: groupByDay(upcoming, today, m),
     emptyText: m.views.emptyUpcoming,
-    quickAdd: null,
+    newTask: {},
   }
 }
 
@@ -117,7 +119,7 @@ function listView(
       group('completed', m.views.completed, lists.done),
     ]),
     emptyText: m.views.emptyList,
-    quickAdd: { placeholder: m.views.addTask, defaults: {} },
+    newTask: {},
     ...extra,
   }
 }
@@ -134,26 +136,18 @@ function projectView(index: TaskIndex, projects: Project[], projectId: string, m
     filtered(index, (t) => t.projectId === projectId),
     m,
     {
-      quickAdd: { placeholder: m.views.addToProject(name), defaults: { projectId } },
+      newTask: { projectId },
     },
   )
 }
 
-function matchesSearch(task: Task, needle: string, keyHex: string | null): boolean {
-  if (keyHex !== null && idMatchesKey(task.id, keyHex)) {
-    return true
-  }
-  return normalize(task.title).includes(needle) || normalize(task.notes).includes(needle)
-}
-
 function searchView(index: TaskIndex, query: string, m: ViewMessages): BaseModel {
-  const needle = normalize(query.trim())
+  const needle = normalizeSearch(query.trim())
   const keyHex = parseKeyQuery(query)
   const lists = filtered(index, (t) => needle !== '' && matchesSearch(t, needle, keyHex))
   return listView(m.views.searchTitle(query.trim()), lists, m, {
     subtitle: m.views.resultCount(lists.pending.length + lists.done.length),
     emptyText: needle === '' ? m.views.emptySearchPrompt : m.views.emptySearch,
-    quickAdd: null,
   })
 }
 
@@ -163,14 +157,14 @@ function tagView(index: TaskIndex, tag: string, m: ViewMessages): BaseModel {
     filtered(index, (t) => t.tags.includes(tag)),
     m,
     {
-      quickAdd: { placeholder: m.views.addTask, defaults: { tags: [tag] } },
+      newTask: { tags: [tag] },
     },
   )
 }
 
 function buildBase(view: View, index: TaskIndex, projects: Project[], today: string, m: ViewMessages): BaseModel {
-  if (view.kind === 'today') {
-    return todayView(index, today, m)
+  if (view.kind === 'home') {
+    return homeView(index, today, view.sections, m)
   }
   if (view.kind === 'upcoming') {
     return upcomingView(index, today, m)
@@ -181,7 +175,6 @@ function buildBase(view: View, index: TaskIndex, projects: Project[], today: str
   if (view.kind === 'completed') {
     return listView(m.views.completed, { pending: [], done: index.done }, m, {
       subtitle: m.views.taskCount(index.done.length),
-      quickAdd: null,
     })
   }
   if (view.kind === 'project') {
@@ -203,4 +196,17 @@ export function buildView(
   const base = buildBase(view, index, projects, today, m)
   const tasks = base.groups.length === 1 ? (base.groups[0]?.tasks ?? []) : base.groups.flatMap((g) => g.tasks)
   return { ...base, tasks }
+}
+
+export function viewKey(view: View): string {
+  if (view.kind === 'project') {
+    return `project:${view.projectId}`
+  }
+  if (view.kind === 'tag') {
+    return `tag:${view.tag}`
+  }
+  if (view.kind === 'search') {
+    return `search:${view.query}`
+  }
+  return view.kind
 }

@@ -1,58 +1,57 @@
 import type { ReactElement } from 'react'
-import { ListChecks } from 'lucide-react'
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from '@/components/ui/empty'
 import type { Project } from '@/db/types'
-import { useViewMode } from '@/lib/view-mode'
-import { QuickAdd } from './quick-add'
 import { TaskBoard } from '@/features/tasks/board/task-board'
-import { TaskGroups } from '@/features/tasks/list/task-groups'
-import type { ViewModel } from './views'
+import { FilterToolbar } from '@/features/tasks/filters/filter-toolbar'
+import { useTaskFilter } from '@/features/tasks/filters/use-task-filter'
+import { useMessages } from '@/i18n/locale'
+import { useViewMode } from '@/lib/view-mode'
+import { TaskListBody } from './task-list-body'
+import { useTableOptions } from './use-table-options'
+import type { View, ViewModel } from './views'
 
 interface TaskContentProps {
+  view: View
   model: ViewModel
   projects: Project[]
   today: string
+  allowBoard: boolean
   selectedId: string | null
   detailOpen: boolean
   onSelect: (id: string | null) => void
 }
 
-export function TaskContent({
-  model,
-  projects,
-  today,
-  selectedId,
-  detailOpen,
-  onSelect,
-}: TaskContentProps): ReactElement {
+export function TaskContent({ view, model, allowBoard, detailOpen, ...shared }: TaskContentProps): ReactElement {
+  const m = useMessages()
   const mode = useViewMode()
-  if (mode === 'board') {
+  const { columns, filters } = useTableOptions(view)
+  const { filter, setFilter, model: shown, active } = useTaskFilter(model, filters)
+  const toolbar = (
+    <FilterToolbar
+      filter={filter}
+      onChange={setFilter}
+      projects={shared.projects}
+      visible={filters}
+      today={shared.today}
+    />
+  )
+  if (allowBoard && mode === 'board') {
     return (
-      <TaskBoard tasks={model.tasks} projects={projects} today={today} selectedId={selectedId} onSelect={onSelect} />
+      <>
+        {toolbar}
+        <TaskBoard tasks={shown.tasks} {...shared} />
+      </>
     )
   }
   return (
     <>
-      {model.quickAdd === null ? null : <QuickAdd config={model.quickAdd} />}
-      {model.groups.length === 0 ? (
-        <Empty className="flex-none border border-dashed">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <ListChecks aria-hidden="true" />
-            </EmptyMedia>
-            <EmptyDescription>{model.emptyText}</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      ) : (
-        <TaskGroups
-          groups={model.groups}
-          projects={projects}
-          today={today}
-          selectedId={selectedId}
-          compact={detailOpen}
-          onSelect={onSelect}
-        />
-      )}
+      {toolbar}
+      <TaskListBody
+        groups={shown.groups}
+        emptyText={active ? m.filters.noResults : model.emptyText}
+        compact={detailOpen}
+        columns={columns}
+        {...shared}
+      />
     </>
   )
 }

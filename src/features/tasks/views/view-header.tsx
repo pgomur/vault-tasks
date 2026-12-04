@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react'
-import type { ReactElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { useMessages } from '@/i18n/locale'
 import { ViewToggle } from './view-toggle'
@@ -7,10 +7,12 @@ import { ViewToggle } from './view-toggle'
 interface ViewHeaderProps {
   title: string
   subtitle: string
+  showToggle: boolean
+  extra: ReactNode
   onNewTask: () => void
 }
 
-export function ViewHeader({ title, subtitle, onNewTask }: ViewHeaderProps): ReactElement {
+export function ViewHeader({ title, subtitle, showToggle, extra, onNewTask }: ViewHeaderProps): ReactElement {
   const m = useMessages()
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
@@ -18,8 +20,9 @@ export function ViewHeader({ title, subtitle, onNewTask }: ViewHeaderProps): Rea
         <h1 className="text-3xl font-semibold tracking-tight lg:text-[26px]">{title}</h1>
         <p className="text-muted-foreground text-sm">{subtitle}</p>
       </div>
-      <div className="flex w-full items-center gap-2.5 lg:w-auto">
-        <ViewToggle className="w-full lg:w-auto" />
+      <div className={showToggle ? 'flex w-full items-center gap-2.5 lg:w-auto' : 'flex items-center gap-2.5'}>
+        {showToggle ? <ViewToggle className="w-full lg:w-auto" /> : null}
+        {extra}
         <Button onClick={onNewTask} className="hidden lg:inline-flex">
           <Plus aria-hidden="true" />
           {m.list.newTask}
