@@ -1,5 +1,5 @@
 import { Link, useMatchRoute } from '@tanstack/react-router'
-import { CalendarDays, Folder, Lock, Sun } from 'lucide-react'
+import { CalendarDays, Folder, House, Lock } from 'lucide-react'
 import { type ReactElement, useCallback } from 'react'
 import { Button } from '@/components/ui/button'
 import { SidebarTrigger, useSidebar } from '@/components/ui/sidebar'
@@ -33,8 +33,8 @@ export function MobileNav(): ReactElement {
     >
       <Button asChild variant="ghost" className={tab(matchRoute({ to: '/' }) !== false)}>
         <Link to="/">
-          <Sun aria-hidden="true" />
-          {m.nav.today}
+          <House aria-hidden="true" />
+          {m.nav.home}
         </Link>
       </Button>
       <Button asChild variant="ghost" className={tab(matchRoute({ to: '/upcoming' }) !== false)}>

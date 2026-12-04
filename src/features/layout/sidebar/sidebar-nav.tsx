@@ -1,5 +1,5 @@
 import { Link, useMatchRoute } from '@tanstack/react-router'
-import { CalendarDays, CircleCheck, List, Sun } from 'lucide-react'
+import { CalendarDays, CircleCheck, House, List } from 'lucide-react'
 import type { ReactElement } from 'react'
 import {
   SidebarGroup,
@@ -30,11 +30,10 @@ export function SidebarNav({ counts }: { counts: SidebarCounts }): ReactElement 
             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={matchRoute({ to: '/' }) !== false} className={NAV_ITEM}>
                 <Link to="/" onClick={onNavigate}>
-                  <Sun aria-hidden="true" />
-                  {m.nav.today}
+                  <House aria-hidden="true" />
+                  {m.nav.home}
                 </Link>
               </SidebarMenuButton>
-              <Count value={counts.today} />
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={matchRoute({ to: '/upcoming' }) !== false} className={NAV_ITEM}>

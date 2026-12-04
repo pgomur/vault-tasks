@@ -28,7 +28,7 @@ export function PriorityField({ task }: { task: Task }): ReactElement {
     >
       {PRIORITY_OPTIONS.map((priority) => (
         <ToggleGroupItem key={priority} value={String(priority)} className="h-11 flex-1 text-xs lg:h-8 lg:min-w-10">
-          {priorityLabel(priority, m.priority.none)}
+          {priorityLabel(priority, m.priority.none, m.priority)}
         </ToggleGroupItem>
       ))}
     </ToggleGroup>

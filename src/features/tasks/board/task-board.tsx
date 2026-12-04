@@ -75,7 +75,7 @@ function BoardColumn({ status, tasks, projectsById, today, selectedId, onSelect 
       onDragLeave={onDragLeave}
       onDrop={onDrop}
       className={cn(
-        'bg-sidebar w-[300px] shrink-0 snap-start gap-1 rounded-[14px] p-2.5 shadow-none lg:w-auto lg:rounded-xl',
+        'bg-sidebar w-[300px] shrink-0 snap-start gap-1 rounded-[14px] p-2.5 shadow-none lg:max-h-full lg:min-h-0 lg:w-auto lg:rounded-xl',
         over && 'border-brand',
       )}
     >
@@ -89,7 +89,7 @@ function BoardColumn({ status, tasks, projectsById, today, selectedId, onSelect 
           items={tasks}
           estimateSize={104}
           renderItem={renderItem}
-          className="-mx-1 max-h-[calc(100svh-17rem)] px-1 lg:max-h-[calc(100svh-12rem)]"
+          className="-mx-1 max-h-[calc(100svh-17rem)] px-1 lg:max-h-none lg:min-h-0 lg:flex-1"
         />
       </section>
     </Card>
@@ -115,7 +115,7 @@ export function TaskBoard({ tasks, projects, today, selectedId, onSelect }: Task
   const projectsById = useMemo(() => new Map(projects.map((p) => [p.id, p])), [projects])
   const byStatus = useMemo(() => groupByStatus(tasks), [tasks])
   return (
-    <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 items-start gap-2.5 overflow-x-auto px-4 lg:mx-0 lg:grid lg:grid-cols-[repeat(4,minmax(200px,1fr))] lg:gap-3 lg:px-0">
+    <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 items-start gap-2.5 overflow-x-auto px-4 lg:mx-0 lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[repeat(4,minmax(200px,1fr))] lg:grid-rows-[minmax(0,1fr)] lg:gap-3 lg:px-0">
       {TASK_STATUSES.map((status) => (
         <BoardColumn
           key={status}
