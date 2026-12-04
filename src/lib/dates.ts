@@ -56,6 +56,12 @@ export function parseISODate(value: string): Date {
   return new Date(Number(value.slice(0, 4)), Number(value.slice(5, 7)) - 1, Number(value.slice(8, 10)))
 }
 
+export function addDays(iso: string, days: number): string {
+  const date = parseISODate(iso)
+  date.setDate(date.getDate() + days)
+  return toISODate(date)
+}
+
 export function todayISO(): string {
   return toISODate(new Date())
 }
