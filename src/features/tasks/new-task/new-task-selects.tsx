@@ -77,9 +77,9 @@ export function PrioritySelect({ form }: { form: Form }): ReactElement {
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="0">{m.priority.noPriority}</SelectItem>
-          <SelectItem value="3">P3</SelectItem>
-          <SelectItem value="2">P2</SelectItem>
-          <SelectItem value="1">P1</SelectItem>
+          <SelectItem value="3">{m.priority.low}</SelectItem>
+          <SelectItem value="2">{m.priority.medium}</SelectItem>
+          <SelectItem value="1">{m.priority.high}</SelectItem>
         </SelectContent>
       </Select>
     </Field>

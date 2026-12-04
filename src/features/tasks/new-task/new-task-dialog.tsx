@@ -21,10 +21,10 @@ export function NewTaskDialog({ open, onOpenChange, projects, defaults }: NewTas
   const form = useNewTaskForm(open, defaults)
   const onValid = useCallback(
     async (values: NewTaskValues) => {
-      await createTask(toNewTask(values))
+      await createTask({ ...toNewTask(values), tags: defaults?.tags })
       onOpenChange(false)
     },
-    [onOpenChange],
+    [onOpenChange, defaults],
   )
   const submit = useFormSubmit(form, onValid)
   return (
