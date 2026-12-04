@@ -1,67 +1,52 @@
-import { type ReactElement, memo, useCallback } from 'react'
+import { type CSSProperties, type ReactElement, memo, useCallback } from 'react'
 import type { Project, Task } from '@/db/types'
-import { ProjectDot } from '@/features/projects/project-dot'
-import { cn } from '@/lib/utils'
+import { TaskKeyLabel } from '@/features/tasks/keys/task-key-label'
 import { PriorityFlag } from '@/features/tasks/shared/priority-flag'
 import { StatusBadge } from '@/features/tasks/shared/status-badge'
+import { cn } from '@/lib/utils'
+import type { VisibleColumns } from './columns'
 import { TaskCheck } from './task-check'
+import { EmptyCell, PriorityCell, ProjectCell } from './task-row-cells'
 import { DueText, RowTitle } from './task-row-title'
-import { TaskKeyLabel } from '@/features/tasks/keys/task-key-label'
-
-export const WIDE_COLUMNS = 'lg:grid-cols-[32px_92px_minmax(0,1fr)_112px_112px_64px_20px]'
-export const COMPACT_COLUMNS = 'lg:grid-cols-[32px_92px_minmax(0,1fr)_112px_20px]'
 
 interface TaskRowProps {
   task: Task
   project: Project | undefined
   today: string
   selected: boolean
-  compact: boolean
+  columns: VisibleColumns
+  gridStyle: CSSProperties
   onSelect: (id: string) => void
 }
 
-function ProjectCell({ project }: { project: Project | undefined }): ReactElement {
-  return (
-    <span className="text-muted-foreground hidden min-w-0 items-center gap-1.5 text-xs lg:flex">
-      {project === undefined ? null : (
-        <>
-          <ProjectDot color={project.color} className="size-[7px]" />
-          <span className="truncate">{project.name}</span>
-        </>
-      )}
-    </span>
-  )
-}
-
-function TaskRowView({ task, project, today, selected, compact, onSelect }: TaskRowProps): ReactElement {
+function TaskRowView({ task, project, today, selected, columns, gridStyle, onSelect }: TaskRowProps): ReactElement {
   const select = useCallback(() => {
     onSelect(task.id)
   }, [onSelect, task.id])
   return (
     <div
+      style={gridStyle}
       className={cn(
         'flex items-start border-b lg:grid lg:items-center lg:gap-x-3 lg:rounded-lg lg:border-0 lg:px-2',
-        compact ? COMPACT_COLUMNS : WIDE_COLUMNS,
         selected && 'lg:bg-accent',
       )}
     >
       <TaskCheck task={task} />
-      <TaskKeyLabel task={task} className="hidden lg:flex" />
+      {columns.key ? <TaskKeyLabel task={task} className="hidden lg:flex" /> : null}
       <RowTitle task={task} today={today} onSelect={select} />
-      <span className="hidden lg:block">
-        <StatusBadge status={task.status} />
-      </span>
-      {compact ? null : <ProjectCell project={project} />}
-      {compact ? null : (
-        <span className="text-muted-foreground hidden text-xs lg:block">
-          <DueText task={task} today={today} />
+      {columns.status ? (
+        <span className="hidden lg:block">
+          <StatusBadge status={task.status} />
         </span>
-      )}
-      <PriorityFlag
-        task={task}
-        className="flex h-11 items-center justify-end pr-2 lg:h-auto lg:pr-0"
-        iconClassName="size-4"
-      />
+      ) : null}
+      {columns.priority ? <PriorityCell task={task} /> : null}
+      {columns.project ? <ProjectCell project={project} /> : null}
+      {columns.due ? (
+        <span className="text-muted-foreground hidden text-xs lg:block">
+          {task.dueDate === null ? <EmptyCell /> : <DueText task={task} today={today} />}
+        </span>
+      ) : null}
+      <PriorityFlag task={task} className="flex h-11 items-center justify-end pr-2 lg:hidden" iconClassName="size-4" />
     </div>
   )
 }
