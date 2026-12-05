@@ -36,8 +36,8 @@ export function SidebarNav({ counts }: { counts: SidebarCounts }): ReactElement 
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={matchRoute({ to: '/upcoming' }) !== false} className={NAV_ITEM}>
-                <Link to="/upcoming" onClick={onNavigate}>
+              <SidebarMenuButton asChild isActive={matchRoute({ to: '/calendar' }) !== false} className={NAV_ITEM}>
+                <Link to="/calendar" onClick={onNavigate}>
                   <CalendarDays aria-hidden="true" />
                   {m.nav.upcoming}
                 </Link>

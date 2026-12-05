@@ -37,8 +37,8 @@ export function MobileNav(): ReactElement {
           {m.nav.home}
         </Link>
       </Button>
-      <Button asChild variant="ghost" className={tab(matchRoute({ to: '/upcoming' }) !== false)}>
-        <Link to="/upcoming">
+      <Button asChild variant="ghost" className={tab(matchRoute({ to: '/calendar' }) !== false)}>
+        <Link to="/calendar">
           <CalendarDays aria-hidden="true" />
           {m.nav.upcoming}
         </Link>
