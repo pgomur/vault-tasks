@@ -1,6 +1,8 @@
 import { type ChangeEvent, type ReactElement, useCallback, useState } from 'react'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { LengthCounter } from '@/components/length-counter'
+import { TASK_TITLE_MAX } from '@/db/limits'
 import { updateTask } from '@/db/tasks'
 import type { Task } from '@/db/types'
 import { useMessages } from '@/i18n/locale'
@@ -30,13 +32,14 @@ export function TitleField({ task, large = false }: { task: Task; large?: boolea
     }
   }, [draft, setDraft, task.id, task.title])
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+    <div className="flex min-w-0 flex-col gap-1.5">
       <Label htmlFor={`title-${task.id}`} className="text-muted-foreground text-xs">
         {m.detail.title}
       </Label>
       <Textarea
         id={`title-${task.id}`}
         rows={2}
+        maxLength={TASK_TITLE_MAX}
         value={draft}
         onChange={onChange}
         onBlur={save}
@@ -45,6 +48,7 @@ export function TitleField({ task, large = false }: { task: Task; large?: boolea
           large ? 'text-2xl md:text-2xl' : 'text-lg md:text-lg',
         )}
       />
+      <LengthCounter length={draft.length} max={TASK_TITLE_MAX} className="self-end" />
     </div>
   )
 }

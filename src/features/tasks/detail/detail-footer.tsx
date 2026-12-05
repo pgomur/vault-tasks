@@ -1,7 +1,7 @@
 import { type ReactElement, useCallback } from 'react'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
-import { deleteTask } from '@/db/tasks'
+import { trashTask } from '@/db/trash'
 import { useNow } from '@/hooks/use-now'
 import { useMessages } from '@/i18n/locale'
 import { formatRelative } from '@/lib/dates'
@@ -12,14 +12,16 @@ export function DetailFooter({ task, variant, onClose }: Omit<TaskDetailProps, '
   const now = useNow()
   const remove = useCallback(() => {
     onClose()
-    void deleteTask(task.id)
+    void trashTask(task.id)
   }, [onClose, task.id])
   if (variant === 'sheet') {
     return (
       <div className="flex gap-2.5">
-        <Button variant="outline" size="lg" onClick={remove} className="text-warning hover:text-warning">
-          {m.detail.delete}
-        </Button>
+        {task.trashedAt === null ? (
+          <Button variant="outline" size="lg" onClick={remove} className="text-warning hover:text-warning">
+            {m.detail.delete}
+          </Button>
+        ) : null}
         <Button size="lg" onClick={onClose} className="flex-1">
           {m.detail.done}
         </Button>
@@ -33,9 +35,11 @@ export function DetailFooter({ task, variant, onClose }: Omit<TaskDetailProps, '
         <span className="text-muted-foreground text-xs">
           {m.detail.modified(formatRelative(task.updatedAt, now, m.dates))}
         </span>
-        <Button variant="ghost" size="sm" onClick={remove} className="text-warning hover:text-warning">
-          {m.detail.delete}
-        </Button>
+        {task.trashedAt === null ? (
+          <Button variant="ghost" size="sm" onClick={remove} className="text-warning hover:text-warning">
+            {m.detail.delete}
+          </Button>
+        ) : null}
       </div>
     </div>
   )
