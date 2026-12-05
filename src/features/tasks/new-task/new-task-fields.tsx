@@ -1,27 +1,14 @@
 import { type ReactElement, useCallback } from 'react'
 import { type UseFormReturn, useController } from 'react-hook-form'
 import { DatePicker } from '@/components/date-picker/date-picker'
-import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import type { Project } from '@/db/types'
 import { useMessages } from '@/i18n/locale'
-import { validationMessage } from '@/i18n/validation'
 import type { NewTaskValues } from './new-task-schema'
 import { PrioritySelect, ProjectSelect, TypeSelect } from './new-task-selects'
+import { TitleInput } from './new-task-title'
 
 type Form = UseFormReturn<NewTaskValues>
-
-function TitleInput({ form }: { form: Form }): ReactElement {
-  const m = useMessages()
-  const error = validationMessage(m, form.formState.errors.title?.message)
-  return (
-    <Field data-invalid={error !== null}>
-      <FieldLabel htmlFor="new-task-title">{m.detail.title}</FieldLabel>
-      <Input id="new-task-title" autoComplete="off" aria-invalid={error !== null} {...form.register('title')} />
-      {error === null ? null : <FieldError>{error}</FieldError>}
-    </Field>
-  )
-}
 
 function DueInput({ form }: { form: Form }): ReactElement {
   const m = useMessages()

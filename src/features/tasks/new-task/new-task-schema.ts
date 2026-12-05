@@ -1,10 +1,11 @@
+import { TASK_TITLE_MAX } from '@/db/limits'
 import '@/lib/zod-setup'
 import { z } from 'zod'
 import type { NewTask } from '@/db/tasks'
 import { TASK_TYPES, type Priority } from '@/db/types'
 
 export const newTaskSchema = z.object({
-  title: z.string().trim().min(1, 'titleRequired').max(500, 'titleTooLong'),
+  title: z.string().trim().min(1, 'titleRequired').max(TASK_TITLE_MAX, 'titleTooLong'),
   type: z.enum(TASK_TYPES),
   projectId: z.string(),
   dueDate: z.string(),

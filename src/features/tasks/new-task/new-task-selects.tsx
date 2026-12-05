@@ -53,12 +53,14 @@ export function ProjectSelect({ form, projects }: { form: Form; projects: Projec
         </SelectTrigger>
         <SelectContent>
           <SelectItem value={NO_PROJECT}>{m.detail.noProject}</SelectItem>
-          {projects.map((project) => (
-            <SelectItem key={project.id} value={project.id}>
-              <ProjectDot color={project.color} />
-              {project.name}
-            </SelectItem>
-          ))}
+          {projects
+            .filter((project) => project.archivedAt === null || project.id === field.value)
+            .map((project) => (
+              <SelectItem key={project.id} value={project.id}>
+                <ProjectDot color={project.color} />
+                {project.name}
+              </SelectItem>
+            ))}
         </SelectContent>
       </Select>
     </Field>
