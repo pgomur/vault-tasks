@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Project, Task } from '@/db/types'
 import { compareDone } from '@/features/tasks/store/task-index'
-import { MAX_ROWS, NO_PROJECT_ID, completionsByDay, pendingByProject } from './activity'
+import { MAX_ROWS, NO_PROJECT_ID, completionsByDay, pendingByProject, projectLoads } from './activity'
 
 const TODAY = '2026-11-28'
 const AUTO = { noProject: 'No project', projectIds: [], limit: MAX_ROWS }
@@ -23,6 +23,7 @@ function done(completedAt: number, id: string): Task {
     tags: [],
     order: 'a0',
     parentId: null,
+    trashedAt: null,
   }
 }
 
@@ -85,20 +86,29 @@ describe('pending tasks per project', () => {
 })
 
 describe('chosen projects and limits', () => {
-  it('shows only the chosen projects, even without tasks, up to the limit', () => {
+  it('always shows the chosen projects and fills free rows with the busiest of the rest', () => {
     const projects = [project('p1', 'Home'), project('p2', 'Work'), project('p3', 'Empty')]
     const byProject = new Map([
       ['p1', 2],
       ['p2', 5],
     ])
-    const loads = pendingByProject(byProject, 9, projects, { ...AUTO, projectIds: ['p3', 'p1', NO_PROJECT_ID] })
+    const loads = pendingByProject(byProject, 9, projects, { ...AUTO, projectIds: ['p3', 'p1'], limit: 2 })
     expect(loads.map((l) => [l.id, l.count])).toEqual([
+      ['p2', 5],
       ['p1', 2],
-      [NO_PROJECT_ID, 2],
-      ['p3', 0],
     ])
     const limited = pendingByProject(byProject, 9, projects, { ...AUTO, projectIds: ['p3', 'p1'], limit: 1 })
     expect(limited.map((l) => l.id)).toEqual(['p1'])
+  })
+
+  it('adds a new busy project when there is room next to the chosen ones', () => {
+    const projects = [project('p1', 'Home'), project('p2', 'New')]
+    const byProject = new Map([
+      ['p1', 4],
+      ['p2', 1],
+    ])
+    const loads = pendingByProject(byProject, 5, projects, { ...AUTO, projectIds: ['p1'] })
+    expect(loads.map((l) => l.id)).toEqual(['p1', 'p2'])
   })
 
   it('limits the automatic rows', () => {
@@ -108,5 +118,27 @@ describe('chosen projects and limits', () => {
       ['p2', 5],
     ])
     expect(pendingByProject(byProject, 7, projects, { ...AUTO, limit: 1 }).map((l) => l.id)).toEqual(['p2'])
+  })
+
+  it('falls back to the busiest projects when none of the chosen ones has pending tasks', () => {
+    const projects = [project('p1', 'Home'), project('p2', 'Work'), project('p3', 'Empty')]
+    const byProject = new Map([
+      ['p1', 2],
+      ['p2', 5],
+    ])
+    const loads = pendingByProject(byProject, 7, projects, { ...AUTO, projectIds: ['p3'] })
+    expect(loads.map((l) => l.id)).toEqual(['p2', 'p1'])
+  })
+})
+
+describe('project options', () => {
+  it('lists every active project with its pending count and the tasks without project last', () => {
+    const projects = [project('p1', 'Home'), project('p2', 'Empty'), project('p3', 'Old', 1)]
+    const loads = projectLoads(new Map([['p1', 2]]), 5, projects, 'No project')
+    expect(loads.map((l) => [l.id, l.count])).toEqual([
+      ['p1', 2],
+      ['p2', 0],
+      [NO_PROJECT_ID, 3],
+    ])
   })
 })

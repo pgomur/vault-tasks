@@ -45,11 +45,11 @@ interface ProjectChartOptions {
   limit: number
 }
 
-export function pendingByProject(
+export function projectLoads(
   byProject: ReadonlyMap<string, number>,
   pending: number,
   projects: readonly Project[],
-  options: ProjectChartOptions,
+  noProject: string,
 ): ProjectLoad[] {
   const loads: ProjectLoad[] = []
   let assigned = 0
@@ -60,10 +60,25 @@ export function pendingByProject(
       loads.push({ id: project.id, name: project.name, color: project.color, count })
     }
   }
-  loads.push({ id: NO_PROJECT_ID, name: options.noProject, color: null, count: pending - assigned })
-  const chosen = options.projectIds
-  const rows =
-    chosen.length === 0 ? loads.filter((load) => load.count > 0) : loads.filter((load) => chosen.includes(load.id))
-  rows.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
-  return rows.slice(0, Math.min(options.limit, MAX_ROWS))
+  loads.push({ id: NO_PROJECT_ID, name: noProject, color: null, count: pending - assigned })
+  return loads
+}
+
+function byLoad(a: ProjectLoad, b: ProjectLoad): number {
+  return b.count - a.count || a.name.localeCompare(b.name)
+}
+
+export function pendingByProject(
+  byProject: ReadonlyMap<string, number>,
+  pending: number,
+  projects: readonly Project[],
+  options: ProjectChartOptions,
+): ProjectLoad[] {
+  const busy = projectLoads(byProject, pending, projects, options.noProject)
+    .filter((load) => load.count > 0)
+    .toSorted(byLoad)
+  const size = Math.min(options.limit, MAX_ROWS)
+  const pinned = busy.filter((load) => options.projectIds.includes(load.id)).slice(0, size)
+  const rest = busy.filter((load) => !pinned.includes(load)).slice(0, size - pinned.length)
+  return [...pinned, ...rest].toSorted(byLoad)
 }
