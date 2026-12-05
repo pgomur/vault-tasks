@@ -27,6 +27,7 @@ function makeTask(id: number, seed: number): Task {
     priority: 0,
     tags: seed % 5 === 0 ? ['errands'] : [],
     order: `a${seed % 7}`,
+    parentId: null,
     ts: {},
     updatedAt: 0,
     createdAt: 0,
