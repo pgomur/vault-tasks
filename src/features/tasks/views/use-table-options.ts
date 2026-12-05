@@ -19,7 +19,7 @@ export function useTableOptions(view: View): TableOptions {
         : {
             columns: ALL_COLUMNS,
             filters: {
-              status: kind !== 'completed',
+              status: true,
               priority: true,
               type: true,
               project: kind !== 'project',

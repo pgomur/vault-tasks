@@ -14,12 +14,11 @@ export type View =
   | { kind: 'home'; sections: HomeSections }
   | { kind: 'upcoming' }
   | { kind: 'all' }
-  | { kind: 'completed' }
   | { kind: 'project'; projectId: string }
   | { kind: 'tag'; tag: string }
   | { kind: 'search'; query: string }
 
-export type ViewMessages = Pick<Messages, 'views' | 'dates'>
+export type ViewMessages = Pick<Messages, 'views' | 'dates' | 'status'>
 
 export interface TaskGroup {
   id: string
@@ -80,9 +79,11 @@ function upcomingView(m: ViewMessages): BaseModel {
   return { title: m.views.upcoming, subtitle: '', groups: [], emptyText: '', newTask: {} }
 }
 
+const OPEN_STATUSES = ['todo', 'doing', 'review'] as const
+
 function listView(
   title: string,
-  lists: { pending: readonly Task[]; done: readonly Task[] },
+  lists: { pending: readonly Task[]; done: readonly Task[]; trashed?: readonly Task[] },
   m: ViewMessages,
   extra: Partial<BaseModel>,
 ): BaseModel {
@@ -90,8 +91,15 @@ function listView(
     title,
     subtitle: m.views.pendingCount(lists.pending.length),
     groups: nonEmpty([
-      group('pending', m.views.pending, lists.pending),
-      group('completed', m.views.completed, lists.done),
+      ...OPEN_STATUSES.map((status) =>
+        group(
+          status,
+          m.status[status],
+          lists.pending.filter((task) => task.status === status),
+        ),
+      ),
+      group('done', m.status.done, lists.done),
+      group('trashed', m.views.trashed, lists.trashed ?? []),
     ]),
     emptyText: m.views.emptyList,
     newTask: {},
@@ -145,12 +153,7 @@ function buildBase(view: View, index: TaskIndex, projects: Project[], today: str
     return upcomingView(m)
   }
   if (view.kind === 'all') {
-    return listView(m.views.all, { pending: index.pending, done: [] }, m, {})
-  }
-  if (view.kind === 'completed') {
-    return listView(m.views.completed, { pending: [], done: index.done }, m, {
-      subtitle: m.views.taskCount(index.done.length),
-    })
+    return listView(m.views.all, index, m, {})
   }
   if (view.kind === 'project') {
     return projectView(index, projects, view.projectId, m)

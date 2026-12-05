@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react'
 import type { ReactElement, ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
+import { useDocumentTitle } from '@/hooks/use-document-title'
 import { useMessages } from '@/i18n/locale'
 import { ViewToggle } from './view-toggle'
 
@@ -14,6 +15,7 @@ interface ViewHeaderProps {
 
 export function ViewHeader({ title, subtitle, showToggle, extra, onNewTask }: ViewHeaderProps): ReactElement {
   const m = useMessages()
+  useDocumentTitle(title)
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="flex min-w-0 flex-col gap-0.5">
@@ -42,7 +44,7 @@ export function NewTaskFab({ calendar, onClick }: { calendar: boolean; onClick: 
       size="icon"
       onClick={onClick}
       aria-label={m.list.newTask}
-      className="fixed right-5 bottom-24 z-30 size-14 rounded-2xl shadow-lg lg:hidden [&_svg:not([class*='size-'])]:size-6"
+      className="fixed right-5 bottom-24 z-30 size-14 rounded-2xl shadow-lg lg:hidden in-[body:has([data-select-mode=true])]:hidden [&_svg:not([class*='size-'])]:size-6"
     >
       <Plus aria-hidden="true" />
     </Button>

@@ -24,6 +24,7 @@ function task(overrides: Partial<Task>): Task {
     tags: [],
     order: 'a0',
     parentId: null,
+    trashedAt: null,
     ts: {},
     updatedAt: 0,
     createdAt: 0,
@@ -146,9 +147,8 @@ describe('sidebar counters', () => {
     for (const item of tasks) {
       contribute(aggregates, item, 1)
     }
-    const counts = sidebarCounts(aggregates, TODAY)
-    expect(counts.upcoming).toBe(1)
-    expect(counts.all).toBe(2)
+    const counts = sidebarCounts(aggregates)
+    expect(counts).not.toHaveProperty('upcoming')
     expect(counts.byProject.get('p1')).toBe(1)
     expect(counts.tags).toEqual([{ tag: 'errands', count: 2 }])
   })
@@ -161,5 +161,56 @@ describe('views in Spanish', () => {
     expect(view.title).toBe('Inicio')
     expect(view.subtitle).toBe('Sábado, 28 de noviembre')
     expect(view.groups.map((g) => g.label)).toEqual(['Hoy', 'Sin fecha'])
+  })
+})
+
+describe('All view', () => {
+  it('All groups tasks by status in workflow order and skips empty statuses', () => {
+    const tasks = [
+      task({ title: 'Open' }),
+      task({ title: 'Checking', status: 'review' }),
+      task({ title: 'Another open' }),
+      task({ title: 'Finished', status: 'done', completedAt: new Date(2026, 10, 28, 10).getTime() }),
+    ]
+    const view = buildView({ kind: 'all' }, indexTasks(tasks), [], TODAY, en)
+    expect(view.groups.map((g) => [g.id, g.label, g.tasks.length])).toEqual([
+      ['todo', 'To do', 2],
+      ['review', 'In review', 1],
+      ['done', 'Done', 1],
+    ])
+    expect(view.subtitle).toBe('3 pending')
+  })
+
+  it('projects and searches use the same status groups', () => {
+    const tasks = [
+      task({ title: 'Paint', projectId: 'p1', status: 'doing' }),
+      task({ title: 'Plan', projectId: 'p1' }),
+      task({ title: 'Elsewhere', status: 'doing' }),
+    ]
+    const index = indexTasks(tasks)
+    const inProject = buildView({ kind: 'project', projectId: 'p1' }, index, [], TODAY, en)
+    expect(inProject.groups.map((g) => [g.label, g.tasks.map((t) => t.title)])).toEqual([
+      ['To do', ['Plan']],
+      ['In progress', ['Paint']],
+    ])
+    const search = buildView({ kind: 'search', query: 'p' }, index, [], TODAY, en)
+    expect(search.groups.map((g) => g.label)).toEqual(['To do', 'In progress'])
+  })
+
+  it('All shows deleted tasks last, newest first, and other views leave them out', () => {
+    const tasks = [
+      task({ title: 'Open' }),
+      task({ title: 'Deleted first', trashedAt: 10 }),
+      task({ title: 'Deleted later', trashedAt: 20, status: 'done' }),
+    ]
+    const index = indexTasks(tasks)
+    const all = buildView({ kind: 'all' }, index, [], TODAY, en)
+    expect(all.groups.map((g) => [g.label, g.tasks.map((t) => t.title)])).toEqual([
+      ['To do', ['Open']],
+      ['Deleted', ['Deleted later', 'Deleted first']],
+    ])
+    expect(all.subtitle).toBe('1 pending')
+    const search = buildView({ kind: 'search', query: 'deleted' }, index, [], TODAY, en)
+    expect(search.groups).toEqual([])
   })
 })

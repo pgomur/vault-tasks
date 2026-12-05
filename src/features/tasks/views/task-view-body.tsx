@@ -38,7 +38,7 @@ export function TaskViewBody({ view, model, detailOpen, onCreateOn, ...shared }:
         key={viewKey(view)}
         view={view}
         model={model}
-        allowBoard={view.kind !== 'home'}
+        allowBoard={view.kind === 'project' || view.kind === 'tag' || view.kind === 'search'}
         detailOpen={detailOpen}
         {...shared}
       />

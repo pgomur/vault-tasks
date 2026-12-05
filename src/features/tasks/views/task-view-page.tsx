@@ -28,7 +28,7 @@ export function TaskViewPage({ view }: { view: View }): ReactElement {
         <ViewHeader
           title={model.title}
           subtitle={model.subtitle}
-          showToggle={view.kind !== 'home' && view.kind !== 'upcoming'}
+          showToggle={view.kind === 'project' || view.kind === 'tag' || view.kind === 'search'}
           extra={extra}
           onNewTask={newTask.openNew}
         />
