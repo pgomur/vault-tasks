@@ -1,4 +1,4 @@
-import { addTask, expect, test } from './fixtures.ts'
+import { addTask, expect, setStatus, test } from './fixtures.ts'
 
 test('creating, editing and completing a task survives a reload', async ({ page, cspViolations }) => {
   await page.goto('/')
@@ -16,10 +16,12 @@ test('creating, editing and completing a task survives a reload', async ({ page,
   await expect(page.getByText('Call the plumber about the leak', { exact: true })).toBeVisible()
   await expect(page.getByText('Priority: High')).toBeAttached()
 
-  await page.getByRole('checkbox', { name: 'Complete: Call the plumber about the leak' }).click()
+  await setStatus(page, 'Call the plumber about the leak', 'Done')
   await expect(page.getByRole('button', { name: /^Call the plumber about the leak/u })).toBeHidden()
-  await page.getByRole('link', { name: 'Completed' }).click()
-  await expect(page.getByRole('main')).toContainText('Call the plumber about the leak')
+  await expect(page.getByRole('link', { name: 'Completed' })).toHaveCount(0)
+  await page.goto('/#/completed')
+  await expect(page.getByRole('heading', { name: 'All', level: 1 })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Done' })).toContainText('Call the plumber about the leak')
   expect(await cspViolations()).toEqual([])
 })
 
@@ -32,7 +34,7 @@ test('creates a project and adds tasks from its view', async ({ page }) => {
   await page.getByRole('link', { name: 'Household' }).click()
   await expect(page.getByRole('heading', { name: 'Household', level: 1 })).toBeVisible()
   await addTask(page, 'Change the light bulb')
-  await expect(page.getByRole('region', { name: 'Pending' })).toContainText('Change the light bulb')
+  await expect(page.getByRole('region', { name: 'To do' })).toContainText('Change the light bulb')
 })
 
 test.describe('mobile', () => {

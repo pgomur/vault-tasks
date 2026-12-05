@@ -19,7 +19,9 @@ test('follows the browser language and switches to Spanish from settings', async
   await dialog.getByLabel('Título').fill('Comprar pan')
   await dialog.getByRole('button', { name: 'Crear tarea' }).click()
   await expect(dialog).toBeHidden()
-  await expect(page.getByRole('checkbox', { name: 'Completar: Comprar pan' })).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: /^Estado de Comprar pan: Por hacer/u }).locator('visible=true'),
+  ).toHaveCount(1)
 
   await page.getByRole('link', { name: 'Ajustes' }).click()
   await page.getByLabel('Idioma').click()

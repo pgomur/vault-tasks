@@ -15,7 +15,7 @@ test('subtasks are real tasks linked to their parent', async ({ page, cspViolati
   await page.getByRole('menuitemradio', { name: 'Done' }).click()
   await expect(details.getByText('1 of 2')).toBeVisible()
 
-  const list = page.getByRole('region', { name: 'Pending' })
+  const list = page.getByRole('region', { name: 'To do' })
   await expect(list.getByRole('button', { name: /^Pack/u })).toBeVisible()
   await expect(page.getByRole('main').getByText('1/2').locator('visible=true')).toBeVisible()
 
@@ -36,8 +36,13 @@ test('subtasks are real tasks linked to their parent', async ({ page, cspViolati
 
   await details.getByRole('button', { name: 'Delete' }).click()
   await expect(list).toBeHidden()
-  await page.getByRole('link', { name: 'Completed' }).click()
-  await expect(page.getByRole('button', { name: /^Book flights/u })).toHaveCount(0)
+  await page.getByRole('link', { name: 'All' }).click()
+  await expect(page.getByRole('region', { name: 'To do' }).getByRole('button', { name: /^Book flights/u })).toHaveCount(
+    0,
+  )
+  await expect(
+    page.getByRole('region', { name: 'Deleted', exact: true }).getByRole('button', { name: /^Book flights/u }),
+  ).toBeVisible()
   expect(await cspViolations()).toEqual([])
 })
 

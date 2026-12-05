@@ -1,0 +1,81 @@
+import { addTask, expect, test } from './fixtures.ts'
+
+test('deleted tasks stay in All, read-only, until restored or erased', async ({ page, cspViolations }) => {
+  await page.goto('/#/all')
+  await addTask(page, 'Renew passport')
+  await addTask(page, 'Old idea')
+
+  await page.getByText('Renew passport', { exact: true }).click()
+  const details = page.getByRole('complementary', { name: 'Task details' })
+  await details.getByRole('button', { name: 'Delete' }).click()
+  const deleted = page.getByRole('region', { name: 'Deleted', exact: true })
+  const pending = page.getByRole('region', { name: 'To do' })
+  await expect(deleted.getByRole('button', { name: /^Renew passport/u })).toBeVisible()
+  await expect(deleted.getByText('Erased in 30 days').locator('visible=true')).toBeVisible()
+  await expect(pending.getByRole('button', { name: /^Renew passport/u })).toHaveCount(0)
+
+  await deleted.getByRole('button', { name: /^Renew passport/u }).click()
+  const banner = details.getByRole('region', { name: 'Deleted task' })
+  await expect(banner.getByText(/^Deleted on .+ · Erased on .+$/u)).toBeAttached()
+  await expect(banner.getByText('Erased in 30 days')).toBeVisible()
+  await expect(details.getByRole('textbox', { name: 'Title' })).toBeDisabled()
+  await expect(details.getByRole('button', { name: 'Delete', exact: true })).toHaveCount(0)
+  await details.getByRole('button', { name: 'Restore' }).click()
+  await expect(pending.getByRole('button', { name: /^Renew passport/u })).toBeVisible()
+  await expect(details.getByRole('textbox', { name: 'Title' })).toBeEnabled()
+
+  await details.getByRole('button', { name: 'Delete' }).click()
+  await deleted.getByRole('button', { name: /^Renew passport/u }).click()
+  await details.getByRole('button', { name: 'Erase' }).click()
+  const confirm = page.getByRole('dialog', { name: 'Delete this task forever?' })
+  await confirm.getByRole('button', { name: 'Erase' }).click()
+  await expect(page.getByRole('button', { name: /^Renew passport/u })).toHaveCount(0)
+
+  await page.getByText('Old idea', { exact: true }).click()
+  await details.getByRole('button', { name: 'Delete' }).click()
+  await deleted.getByRole('button', { name: 'Empty' }).click()
+  await page.getByRole('dialog', { name: 'Empty deleted tasks?' }).getByRole('button', { name: 'Empty' }).click()
+  await expect(deleted).toHaveCount(0)
+
+  await page.reload()
+  await expect(page.getByRole('button', { name: /^(Renew passport|Old idea)/u })).toHaveCount(0)
+  expect(await cspViolations()).toEqual([])
+})
+
+test('deleted tasks do not show up in Home, the calendar or a project', async ({ page }) => {
+  await page.goto('/')
+  await addTask(page, 'Water the plants')
+  await page.getByText('Water the plants', { exact: true }).click()
+  await page.getByRole('complementary', { name: 'Task details' }).getByRole('button', { name: 'Delete' }).click()
+  await expect(page.getByRole('main').getByText('Water the plants', { exact: true })).toHaveCount(0)
+  await page.getByRole('link', { name: 'Calendar' }).click()
+  await expect(page.getByRole('main').getByText('Water the plants')).toHaveCount(0)
+  await page.getByRole('link', { name: 'All' }).click()
+  await expect(page.getByRole('region', { name: 'Deleted', exact: true }).getByText('Water the plants')).toBeVisible()
+})
+
+test('the status filter in All can show only deleted tasks', async ({ page }) => {
+  await page.goto('/#/all')
+  await addTask(page, 'Keep me')
+  await addTask(page, 'Throw away')
+  await page.getByText('Throw away', { exact: true }).click()
+  await page.getByRole('complementary', { name: 'Task details' }).getByRole('button', { name: 'Delete' }).click()
+
+  const status = page.getByRole('search').getByRole('button', { name: 'Status' })
+  await status.click()
+  await page.getByRole('menuitemcheckbox', { name: 'Deleted' }).click()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('region', { name: 'Deleted', exact: true })).toContainText('Throw away')
+  await expect(page.getByRole('region', { name: 'To do' })).toHaveCount(0)
+
+  await status.click()
+  await page.getByRole('menuitemcheckbox', { name: 'Deleted' }).click()
+  await page.getByRole('menuitemcheckbox', { name: 'To do' }).click()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('region', { name: 'To do' })).toContainText('Keep me')
+  await expect(page.getByRole('region', { name: 'Deleted', exact: true })).toHaveCount(0)
+
+  await page.getByRole('link', { name: 'Calendar' }).click()
+  await page.getByRole('search').getByRole('button', { name: 'Status' }).click()
+  await expect(page.getByRole('menuitemcheckbox', { name: 'Deleted' })).toHaveCount(0)
+})

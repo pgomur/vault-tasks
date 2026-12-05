@@ -29,3 +29,12 @@ export async function addTask(page: Page, title: string): Promise<void> {
   await dialog.getByRole('button', { name: 'Create task' }).click()
   await expect(dialog).toBeHidden()
 }
+
+export async function setStatus(page: Page, title: string, status: string): Promise<void> {
+  await page
+    .getByRole('button', { name: new RegExp(`^Status of ${title}: `, 'u') })
+    .locator('visible=true')
+    .first()
+    .click()
+  await page.getByRole('menuitemradio', { name: status }).click()
+}

@@ -4,7 +4,12 @@ test('the board groups by status, supports drag and drop and status changes from
   page,
   cspViolations,
 }) => {
-  await page.goto('/')
+  await page.goto('/#/all')
+  await expect(page.getByRole('radio', { name: 'Board' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'New project' }).click()
+  await page.getByLabel('Name').fill('Accounting')
+  await page.getByRole('button', { name: 'Create project' }).click()
+  await page.getByRole('link', { name: 'Accounting' }).click()
   await addTask(page, 'Fix the VAT calculation')
   await expect(
     page
@@ -13,7 +18,6 @@ test('the board groups by status, supports drag and drop and status changes from
       .first(),
   ).toBeVisible()
 
-  await page.getByRole('link', { name: 'All', exact: true }).click()
   await page.getByRole('radio', { name: 'Board' }).click()
   const todo = page.getByRole('region', { name: 'To do' })
   const doing = page.getByRole('region', { name: 'In progress' })
