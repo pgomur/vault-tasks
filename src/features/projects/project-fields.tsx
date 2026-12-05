@@ -1,12 +1,11 @@
 import { type ReactElement, useMemo } from 'react'
 import { type UseFormReturn, useController } from 'react-hook-form'
-import { Field, FieldError, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+import { FieldLegend, FieldSet } from '@/components/ui/field'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { COLOR_NAMES, PROJECT_COLORS, type ProjectColor } from '@/db/projects'
 import { useMessages } from '@/i18n/locale'
-import { validationMessage } from '@/i18n/validation'
 import type { ProjectValues } from './project-form'
+import { ProjectNameField } from './project-name-field'
 
 function ColorSwatch({ color }: { color: ProjectColor }): ReactElement {
   const m = useMessages()
@@ -23,15 +22,10 @@ function ColorSwatch({ color }: { color: ProjectColor }): ReactElement {
 
 export function ProjectFields({ form }: { form: UseFormReturn<ProjectValues> }): ReactElement {
   const m = useMessages()
-  const error = validationMessage(m, form.formState.errors.name?.message)
   const { field: color } = useController({ control: form.control, name: 'color' })
   return (
     <>
-      <Field data-invalid={error !== null}>
-        <FieldLabel htmlFor="new-project-name">{m.newProject.name}</FieldLabel>
-        <Input id="new-project-name" autoComplete="off" aria-invalid={error !== null} {...form.register('name')} />
-        {error === null ? null : <FieldError>{error}</FieldError>}
-      </Field>
+      <ProjectNameField form={form} />
       <FieldSet>
         <FieldLegend variant="label">{m.newProject.color}</FieldLegend>
         <RadioGroup
@@ -39,7 +33,7 @@ export function ProjectFields({ form }: { form: UseFormReturn<ProjectValues> }):
           value={color.value}
           onValueChange={color.onChange}
           aria-label={m.newProject.color}
-          className="flex flex-wrap gap-3 px-1"
+          className="grid grid-cols-[repeat(8,auto)] justify-between gap-y-3 px-1"
         >
           {PROJECT_COLORS.map((value) => (
             <ColorSwatch key={value} color={value} />
