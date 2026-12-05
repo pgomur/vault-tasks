@@ -6,7 +6,6 @@ import type { View } from '@/features/tasks/views/views'
 
 const UPCOMING_VIEW: View = { kind: 'upcoming' }
 const ALL_VIEW: View = { kind: 'all' }
-const COMPLETED_VIEW: View = { kind: 'completed' }
 
 export function HomePage(): ReactElement {
   const { sections } = useHomeSettings()
@@ -20,10 +19,6 @@ export function UpcomingPage(): ReactElement {
 
 export function AllPage(): ReactElement {
   return <TaskViewPage view={ALL_VIEW} />
-}
-
-export function CompletedPage(): ReactElement {
-  return <TaskViewPage view={COMPLETED_VIEW} />
 }
 
 function readString(source: unknown, key: string): string {

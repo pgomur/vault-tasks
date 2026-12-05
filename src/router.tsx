@@ -1,18 +1,9 @@
 import { createHashHistory, createRootRoute, createRoute, createRouter, redirect } from '@tanstack/react-router'
 import { BackupsPage } from '@/routes/backups-page'
-import { ImportPage } from '@/routes/import-page'
 import { RootLayout } from '@/routes/root-layout'
 import { SettingsPage } from '@/routes/settings/settings-page'
-import {
-  AllPage,
-  CompletedPage,
-  ProjectPage,
-  HomePage,
-  SearchPage,
-  TagPage,
-  TaskRoutePage,
-  UpcomingPage,
-} from '@/routes/view-pages'
+import { ProjectsPage } from '@/features/projects/page/projects-page'
+import { AllPage, ProjectPage, HomePage, SearchPage, TagPage, TaskRoutePage, UpcomingPage } from '@/routes/view-pages'
 
 const rootRoute = createRootRoute({ component: RootLayout })
 
@@ -63,13 +54,22 @@ const routeTree = rootRoute.addChildren([
     beforeLoad: () => redirect({ to: '/calendar', throw: true }),
   }),
   createRoute({ getParentRoute: () => rootRoute, path: '/all', component: AllPage }),
-  createRoute({ getParentRoute: () => rootRoute, path: '/completed', component: CompletedPage }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/completed',
+    beforeLoad: () => redirect({ to: '/all', throw: true }),
+  }),
+  createRoute({ getParentRoute: () => rootRoute, path: '/projects', component: ProjectsPage }),
   projectRoute,
   tagRoute,
   searchRoute,
   taskRoute,
   createRoute({ getParentRoute: () => rootRoute, path: '/backups', component: BackupsPage }),
-  createRoute({ getParentRoute: () => rootRoute, path: '/import', component: ImportPage }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/import',
+    beforeLoad: () => redirect({ to: '/backups', throw: true }),
+  }),
   createRoute({ getParentRoute: () => rootRoute, path: '/settings', component: SettingsPage }),
 ])
 
