@@ -1,5 +1,6 @@
 import { type ReactElement, useMemo } from 'react'
 import { useHomeSettings } from '@/features/tasks/home/home-settings-store'
+import { TaskPage } from '@/features/tasks/page/task-page'
 import { TaskViewPage } from '@/features/tasks/views/task-view-page'
 import type { View } from '@/features/tasks/views/views'
 
@@ -49,4 +50,8 @@ export function SearchPage({ search }: { search: unknown }): ReactElement {
   const query = readString(search, 'q')
   const view = useMemo<View>(() => ({ kind: 'search', query }), [query])
   return <TaskViewPage view={view} />
+}
+
+export function TaskRoutePage({ params }: { params: unknown }): ReactElement {
+  return <TaskPage taskKey={readString(params, 'key')} />
 }

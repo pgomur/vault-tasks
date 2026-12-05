@@ -1,14 +1,25 @@
-import { createHashHistory, createRootRoute, createRoute, createRouter } from '@tanstack/react-router'
+import { createHashHistory, createRootRoute, createRoute, createRouter, redirect } from '@tanstack/react-router'
 import { BackupsPage } from '@/routes/backups-page'
 import { ImportPage } from '@/routes/import-page'
 import { RootLayout } from '@/routes/root-layout'
 import { SettingsPage } from '@/routes/settings/settings-page'
-import { AllPage, CompletedPage, ProjectPage, HomePage, SearchPage, TagPage, UpcomingPage } from '@/routes/view-pages'
+import {
+  AllPage,
+  CompletedPage,
+  ProjectPage,
+  HomePage,
+  SearchPage,
+  TagPage,
+  TaskRoutePage,
+  UpcomingPage,
+} from '@/routes/view-pages'
 
 const rootRoute = createRootRoute({ component: RootLayout })
 
 const projectRoute = createRoute({ getParentRoute: () => rootRoute, path: '/project/$projectId' })
 const tagRoute = createRoute({ getParentRoute: () => rootRoute, path: '/tag/$tag' })
+
+const taskRoute = createRoute({ getParentRoute: () => rootRoute, path: '/tasks/$key' })
 
 const searchRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -30,6 +41,12 @@ tagRoute.update({
     return <TagPage params={params} />
   },
 })
+taskRoute.update({
+  component: () => {
+    const params: unknown = taskRoute.useParams()
+    return <TaskRoutePage params={params} />
+  },
+})
 searchRoute.update({
   component: () => {
     const search: unknown = searchRoute.useSearch()
@@ -39,12 +56,18 @@ searchRoute.update({
 
 const routeTree = rootRoute.addChildren([
   createRoute({ getParentRoute: () => rootRoute, path: '/', component: HomePage }),
-  createRoute({ getParentRoute: () => rootRoute, path: '/upcoming', component: UpcomingPage }),
+  createRoute({ getParentRoute: () => rootRoute, path: '/calendar', component: UpcomingPage }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/upcoming',
+    beforeLoad: () => redirect({ to: '/calendar', throw: true }),
+  }),
   createRoute({ getParentRoute: () => rootRoute, path: '/all', component: AllPage }),
   createRoute({ getParentRoute: () => rootRoute, path: '/completed', component: CompletedPage }),
   projectRoute,
   tagRoute,
   searchRoute,
+  taskRoute,
   createRoute({ getParentRoute: () => rootRoute, path: '/backups', component: BackupsPage }),
   createRoute({ getParentRoute: () => rootRoute, path: '/import', component: ImportPage }),
   createRoute({ getParentRoute: () => rootRoute, path: '/settings', component: SettingsPage }),
