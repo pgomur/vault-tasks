@@ -17,6 +17,7 @@ function task(overrides: Partial<Task>): Task {
     tags: [],
     order: 'a0',
     parentId: null,
+    trashedAt: null,
     ts: {},
     updatedAt: 0,
     createdAt: 0,
@@ -68,5 +69,16 @@ describe('task filter', () => {
   it('toggles values', () => {
     expect(toggleValue(['a'], 'b')).toEqual(['a', 'b'])
     expect(toggleValue(['a', 'b'], 'a')).toEqual(['b'])
+  })
+})
+
+describe('deleted tasks in the status filter', () => {
+  it('matches deleted tasks only through the deleted option', () => {
+    const open = task({ status: 'todo' })
+    const deleted = task({ status: 'todo', trashedAt: 5 })
+    const byStatus = taskMatcher({ ...EMPTY_FILTER, statuses: ['todo'] })
+    const byDeleted = taskMatcher({ ...EMPTY_FILTER, statuses: ['trashed'] })
+    expect([byStatus(open), byStatus(deleted)]).toEqual([true, false])
+    expect([byDeleted(open), byDeleted(deleted)]).toEqual([false, true])
   })
 })

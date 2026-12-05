@@ -11,11 +11,12 @@ interface FacetFiltersProps {
   on: FilterHandlers
   projects: readonly Project[]
   visible: FilterVisibility
+  trashed: boolean
 }
 
-export function FacetFilters({ filter, on, projects, visible }: FacetFiltersProps): ReactElement {
+export function FacetFilters({ filter, on, projects, visible, trashed }: FacetFiltersProps): ReactElement {
   const m = useMessages()
-  const options = useFacetOptions(projects)
+  const options = useFacetOptions(projects, trashed)
   return (
     <>
       {visible.status ? (

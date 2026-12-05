@@ -1,10 +1,10 @@
 import { type ChangeEvent, type Dispatch, type SetStateAction, useMemo } from 'react'
-import type { Priority, TaskStatus, TaskType } from '@/db/types'
-import { EMPTY_FILTER, type TaskFilter, toggleValue } from './task-filter'
+import type { Priority, TaskType } from '@/db/types'
+import { EMPTY_FILTER, type StatusFacet, type TaskFilter, toggleValue } from './task-filter'
 
 export interface FilterHandlers {
   text: (event: ChangeEvent<HTMLInputElement>) => void
-  status: (value: TaskStatus) => void
+  status: (value: StatusFacet) => void
   priority: (value: Priority) => void
   type: (value: TaskType) => void
   project: (value: string) => void

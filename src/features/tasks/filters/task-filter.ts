@@ -3,9 +3,15 @@ import { parseKeyQuery } from '@/features/tasks/keys/task-key'
 import { NO_PROJECT } from '@/features/tasks/shared/priority'
 import { matchesSearch, normalizeSearch } from '@/features/tasks/shared/search'
 
+export type StatusFacet = TaskStatus | 'trashed'
+
+export function statusFacet(task: Task): StatusFacet {
+  return task.trashedAt === null ? task.status : 'trashed'
+}
+
 export interface TaskFilter {
   text: string
-  statuses: readonly TaskStatus[]
+  statuses: readonly StatusFacet[]
   priorities: readonly Priority[]
   types: readonly TaskType[]
   projects: readonly string[]
@@ -53,7 +59,7 @@ export function taskMatcher(filter: TaskFilter): (task: Task) => boolean {
   const needle = normalizeSearch(filter.text.trim())
   const keyHex = parseKeyQuery(filter.text)
   return (task) =>
-    allows(filter.statuses, task.status) &&
+    allows(filter.statuses, statusFacet(task)) &&
     allows(filter.priorities, task.priority) &&
     allows(filter.types, task.type) &&
     allows(filter.projects, task.projectId ?? NO_PROJECT) &&

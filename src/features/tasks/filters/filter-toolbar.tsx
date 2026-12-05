@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import type { Dispatch, ReactElement, SetStateAction } from 'react'
+import type { Dispatch, ReactElement, ReactNode, SetStateAction } from 'react'
 import { Button } from '@/components/ui/button'
 import type { Project } from '@/db/types'
 import { useMessages } from '@/i18n/locale'
@@ -16,6 +16,8 @@ interface FilterToolbarProps {
   visible: FilterVisibility
   today: string
   placeholder?: string
+  trashed?: boolean
+  extra?: ReactNode
 }
 
 export function FilterToolbar({
@@ -25,13 +27,15 @@ export function FilterToolbar({
   today,
   projects,
   placeholder,
+  trashed = false,
+  extra,
 }: FilterToolbarProps): ReactElement {
   const m = useMessages()
   const on = useFilterHandlers(onChange)
   return (
     <search aria-label={m.filters.label} className="flex flex-wrap items-center gap-2">
       <FilterSearch value={filter.text} onChange={on.text} placeholder={placeholder ?? m.filters.search} />
-      <FacetFilters filter={filter} on={on} projects={projects} visible={visible} />
+      <FacetFilters filter={filter} on={on} projects={projects} visible={visible} trashed={trashed} />
       {visible.date ? <DateFilter from={filter.dateFrom} to={filter.dateTo} today={today} onChange={on.dates} /> : null}
       {isFilterActive(visibleFilter(filter, visible)) ? (
         <Button variant="ghost" size="sm" className="h-8" onClick={on.reset}>
@@ -39,6 +43,7 @@ export function FilterToolbar({
           <X aria-hidden="true" />
         </Button>
       ) : null}
+      {extra}
     </search>
   )
 }
