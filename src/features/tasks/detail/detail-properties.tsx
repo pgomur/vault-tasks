@@ -27,6 +27,9 @@ export function TaskProperties({ task, projects }: { task: Task; projects: Proje
         {m.detail.project}
       </Label>
       <ProjectField task={task} projects={projects} />
+      {task.parentId === null ? null : (
+        <p className="text-muted-foreground col-start-2 -mt-1.5 text-xs">{m.detail.inheritsProject}</p>
+      )}
       <Label htmlFor={`due-${task.id}`} className="text-muted-foreground font-normal">
         {m.detail.due}
       </Label>

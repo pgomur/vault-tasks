@@ -2,8 +2,9 @@ import { X } from 'lucide-react'
 import type { ReactElement } from 'react'
 import { Button } from '@/components/ui/button'
 import type { Task } from '@/db/types'
-import { useMessages } from '@/i18n/locale'
 import { TaskKeyLabel } from '@/features/tasks/keys/task-key-label'
+import { CopyTaskLinkButton, OpenTaskPageButton } from '@/features/tasks/page/task-link-buttons'
+import { useMessages } from '@/i18n/locale'
 
 interface DetailHeaderProps {
   task: Task
@@ -13,21 +14,24 @@ interface DetailHeaderProps {
 
 export function DetailHeader({ task, variant, onClose }: DetailHeaderProps): ReactElement {
   const m = useMessages()
-  if (variant === 'sheet') {
-    return <TaskKeyLabel task={task} className="text-[13px] font-medium" />
-  }
   return (
-    <div className="flex items-center justify-between">
+    <div className="flex items-center justify-between gap-2">
       <TaskKeyLabel task={task} className="text-[13px] font-medium" />
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={onClose}
-        aria-label={m.detail.close}
-        className="text-muted-foreground"
-      >
-        <X aria-hidden="true" />
-      </Button>
+      <div className="flex items-center">
+        <CopyTaskLinkButton id={task.id} />
+        <OpenTaskPageButton id={task.id} />
+        {variant === 'panel' ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onClose}
+            aria-label={m.detail.close}
+            className="text-muted-foreground"
+          >
+            <X aria-hidden="true" />
+          </Button>
+        ) : null}
+      </div>
     </div>
   )
 }

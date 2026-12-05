@@ -15,7 +15,7 @@ export function ProjectField({ task, projects }: { task: Task; projects: Project
     [task.id],
   )
   return (
-    <Select value={task.projectId ?? NO_PROJECT} onValueChange={onValueChange}>
+    <Select value={task.projectId ?? NO_PROJECT} onValueChange={onValueChange} disabled={task.parentId !== null}>
       <SelectTrigger id={`project-${task.id}`} className="w-full">
         <SelectValue />
       </SelectTrigger>

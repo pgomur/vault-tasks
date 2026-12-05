@@ -4,6 +4,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { updateTask } from '@/db/tasks'
 import type { Task } from '@/db/types'
 import { useMessages } from '@/i18n/locale'
+import { cn } from '@/lib/utils'
 
 function useDraft(
   initial: string,
@@ -15,7 +16,7 @@ function useDraft(
   return [draft, onChange, setDraft]
 }
 
-export function TitleField({ task }: { task: Task }): ReactElement {
+export function TitleField({ task, large = false }: { task: Task; large?: boolean }): ReactElement {
   const m = useMessages()
   const [draft, onChange, setDraft] = useDraft(task.title)
   const save = useCallback(() => {
@@ -39,13 +40,16 @@ export function TitleField({ task }: { task: Task }): ReactElement {
         value={draft}
         onChange={onChange}
         onBlur={save}
-        className="min-h-0 resize-none border-transparent px-2 py-1 -mx-2 text-lg leading-snug font-semibold tracking-tight shadow-none md:text-lg dark:bg-transparent"
+        className={cn(
+          'min-h-0 resize-none border-transparent px-2 py-1 -mx-2 leading-snug font-semibold tracking-tight shadow-none dark:bg-transparent',
+          large ? 'text-2xl md:text-2xl' : 'text-lg md:text-lg',
+        )}
       />
     </div>
   )
 }
 
-export function NotesField({ task }: { task: Task }): ReactElement {
+export function NotesField({ task, tall = false }: { task: Task; tall?: boolean }): ReactElement {
   const m = useMessages()
   const [draft, onChange] = useDraft(task.notes)
   const save = useCallback(() => {
@@ -65,7 +69,7 @@ export function NotesField({ task }: { task: Task }): ReactElement {
         onChange={onChange}
         onBlur={save}
         placeholder={m.detail.notesPlaceholder}
-        className="resize-y"
+        className={cn('resize-y', tall && 'min-h-72')}
       />
     </div>
   )

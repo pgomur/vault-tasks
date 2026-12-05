@@ -9,9 +9,10 @@ interface TaskDetailHostProps {
   task: Task | undefined
   projects: Project[]
   onClose: () => void
+  onOpenTask: (id: string) => void
 }
 
-export function TaskDetailHost({ task, projects, onClose }: TaskDetailHostProps): ReactElement | null {
+export function TaskDetailHost({ task, projects, onClose, onOpenTask }: TaskDetailHostProps): ReactElement | null {
   const m = useMessages()
   const isDesktop = useIsDesktop()
   const onOpenChange = useCallback(
@@ -32,7 +33,7 @@ export function TaskDetailHost({ task, projects, onClose }: TaskDetailHostProps)
         className="sticky top-0 h-svh w-[340px] shrink-0 overflow-y-auto border-l px-6 py-5"
       >
         <Suspense fallback={null}>
-          <LazyTaskDetail task={task} projects={projects} variant="panel" onClose={onClose} />
+          <LazyTaskDetail task={task} projects={projects} variant="panel" onClose={onClose} onOpenTask={onOpenTask} />
         </Suspense>
       </aside>
     )
@@ -43,7 +44,7 @@ export function TaskDetailHost({ task, projects, onClose }: TaskDetailHostProps)
         <DrawerTitle className="sr-only">{m.detail.region}</DrawerTitle>
         <div className="overflow-y-auto px-5 pt-4 pb-8">
           <Suspense fallback={null}>
-            <LazyTaskDetail task={task} projects={projects} variant="sheet" onClose={onClose} />
+            <LazyTaskDetail task={task} projects={projects} variant="sheet" onClose={onClose} onOpenTask={onOpenTask} />
           </Suspense>
         </div>
       </DrawerContent>
