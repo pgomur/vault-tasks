@@ -22,6 +22,7 @@ function done(completedAt: number, id: string): Task {
     priority: 0,
     tags: [],
     order: 'a0',
+    parentId: null,
   }
 }
 

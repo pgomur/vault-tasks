@@ -1,8 +1,8 @@
-import { type CSSProperties, type ReactElement, memo, useCallback } from 'react'
+import { type CSSProperties, type ReactElement, memo } from 'react'
 import type { Project, Task } from '@/db/types'
 import { TaskKeyLabel } from '@/features/tasks/keys/task-key-label'
 import { PriorityFlag } from '@/features/tasks/shared/priority-flag'
-import { StatusBadge } from '@/features/tasks/shared/status-badge'
+import { StatusMenu } from '@/features/tasks/shared/status-menu'
 import { cn } from '@/lib/utils'
 import type { VisibleColumns } from './columns'
 import { TaskCheck } from './task-check'
@@ -20,9 +20,6 @@ interface TaskRowProps {
 }
 
 function TaskRowView({ task, project, today, selected, columns, gridStyle, onSelect }: TaskRowProps): ReactElement {
-  const select = useCallback(() => {
-    onSelect(task.id)
-  }, [onSelect, task.id])
   return (
     <div
       style={gridStyle}
@@ -33,10 +30,10 @@ function TaskRowView({ task, project, today, selected, columns, gridStyle, onSel
     >
       <TaskCheck task={task} />
       {columns.key ? <TaskKeyLabel task={task} className="hidden lg:flex" /> : null}
-      <RowTitle task={task} today={today} onSelect={select} />
+      <RowTitle task={task} today={today} onSelect={onSelect} />
       {columns.status ? (
         <span className="hidden lg:block">
-          <StatusBadge status={task.status} />
+          <StatusMenu task={task} />
         </span>
       ) : null}
       {columns.priority ? <PriorityCell task={task} /> : null}
