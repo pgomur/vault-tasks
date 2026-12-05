@@ -19,6 +19,7 @@ function task(id: string, deleted = false): Task {
     tags: [],
     order: 'a0',
     parentId: null,
+    trashedAt: null,
     ...(deleted ? { deleted: { t: 1, d: 'device' } } : {}),
   }
 }
