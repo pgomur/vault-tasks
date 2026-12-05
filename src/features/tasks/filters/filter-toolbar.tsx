@@ -15,14 +15,22 @@ interface FilterToolbarProps {
   projects: readonly Project[]
   visible: FilterVisibility
   today: string
+  placeholder?: string
 }
 
-export function FilterToolbar({ filter, onChange, visible, today, projects }: FilterToolbarProps): ReactElement {
+export function FilterToolbar({
+  filter,
+  onChange,
+  visible,
+  today,
+  projects,
+  placeholder,
+}: FilterToolbarProps): ReactElement {
   const m = useMessages()
   const on = useFilterHandlers(onChange)
   return (
     <search aria-label={m.filters.label} className="flex flex-wrap items-center gap-2">
-      <FilterSearch value={filter.text} onChange={on.text} />
+      <FilterSearch value={filter.text} onChange={on.text} placeholder={placeholder ?? m.filters.search} />
       <FacetFilters filter={filter} on={on} projects={projects} visible={visible} />
       {visible.date ? <DateFilter from={filter.dateFrom} to={filter.dateTo} today={today} onChange={on.dates} /> : null}
       {isFilterActive(visibleFilter(filter, visible)) ? (

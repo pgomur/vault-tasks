@@ -16,6 +16,7 @@ function task(overrides: Partial<Task>): Task {
     priority: 0,
     tags: [],
     order: 'a0',
+    parentId: null,
     ts: {},
     updatedAt: 0,
     createdAt: 0,
