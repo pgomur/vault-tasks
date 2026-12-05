@@ -1,6 +1,7 @@
 import type { ColorName } from '@/db/projects'
 import type { TaskStatus, TaskType } from '@/db/types'
 import type { DateLabels } from '@/lib/dates'
+import { projectsEn, selectionEn, trashEn } from './en-manage'
 
 function count(value: number, one: string, other: string): string {
   return `${value} ${value === 1 ? one : other}`
@@ -30,12 +31,20 @@ const types: Record<TaskType, string> = {
 
 const colors: Record<ColorName, string> = {
   blue: 'Blue',
-  amber: 'Amber',
+  indigo: 'Indigo',
   purple: 'Purple',
-  green: 'Green',
   pink: 'Pink',
-  teal: 'Teal',
+  rose: 'Rose',
   red: 'Red',
+  orange: 'Orange',
+  amber: 'Amber',
+  yellow: 'Yellow',
+  lime: 'Lime',
+  green: 'Green',
+  emerald: 'Emerald',
+  teal: 'Teal',
+  cyan: 'Cyan',
+  brown: 'Brown',
   gray: 'Gray',
 }
 
@@ -54,7 +63,6 @@ export const en = {
     home: 'Home',
     upcoming: 'Calendar',
     all: 'All',
-    completed: 'Completed',
     projects: 'Projects',
     newProject: 'New project',
     noProjects: 'No projects yet.',
@@ -73,21 +81,17 @@ export const en = {
   backup: {
     title: 'Last encrypted backup',
     never: 'Never exported',
-    summary: (when: string, tasks: number): string => `${when} · ${count(tasks, 'task', 'tasks')}`,
-    export: 'Export',
-    import: 'Import',
   },
   views: {
     home: 'Home',
     today: 'Today',
     upcoming: 'Calendar',
     all: 'All',
-    completed: 'Completed',
     projectFallback: 'Project',
     noDate: 'No date',
     overdue: 'Overdue',
     nextDays: (days: number): string => `Next ${days} days`,
-    pending: 'Pending',
+    trashed: 'Deleted',
     pendingCount: (pending: number): string => count(pending, 'pending', 'pending'),
     taskCount: (tasks: number): string => count(tasks, 'task', 'tasks'),
     resultCount: (results: number): string => count(results, 'result', 'results'),
@@ -118,7 +122,9 @@ export const en = {
     period: 'Period',
     days: (days: number): string => `${days} days`,
     projects: 'Projects to show',
-    projectsHint: 'With none selected, the projects with the most pending tasks are shown.',
+    projectsHint:
+      'Only projects with pending tasks are listed. The ones you tick always show; free rows go to the busiest of the rest.',
+    noBusyProjects: 'No projects have pending tasks.',
     projectLimit: 'Number of projects',
     sections: 'Sections',
     columns: 'Columns',
@@ -149,9 +155,7 @@ export const en = {
     project: 'Project',
     priorityColumn: 'Priority',
     due: 'Due',
-    complete: (title: string): string => `Complete: ${title}`,
     statusOf: (title: string, current: string): string => `Status of ${title}: ${current}. Change status`,
-    reopen: (title: string): string => `Mark as pending: ${title}`,
     priority: (label: string): string => `Priority: ${label}`,
   },
   priority: {
@@ -191,6 +195,7 @@ export const en = {
     attachments: 'Files',
     addFile: 'Add files',
     dropHint: 'Drop files here or use “Add files”. Up to 25 MB each.',
+    noFiles: 'No files.',
     openFile: (name: string): string => `Open ${name}`,
     downloadFile: (name: string): string => `Download ${name}`,
     removeFile: (name: string): string => `Delete ${name}`,
@@ -219,6 +224,8 @@ export const en = {
     noTasksOn: 'Nothing scheduled for this day.',
     emptyDay: 'No tasks',
   },
+  trash: trashEn,
+  selection: selectionEn,
   taskPage: {
     back: 'Back',
     openFull: 'Open full screen',
@@ -232,6 +239,7 @@ export const en = {
     title: 'New task',
     submit: 'Create task',
   },
+  projects: projectsEn,
   newProject: {
     title: 'New project',
     name: 'Name',
@@ -240,17 +248,18 @@ export const en = {
   },
   validation: {
     titleRequired: 'Enter a title',
-    titleTooLong: 'Maximum 500 characters',
+    titleTooLong: 'Maximum 120 characters',
     nameRequired: 'Enter a name',
-    nameTooLong: 'Maximum 60 characters',
+    nameTooLong: 'Maximum 30 characters',
   },
   pages: {
     backupsTitle: 'Backups',
-    backupsBody:
-      'Encrypted export to .vtsk files is not available yet. Until then, your data only lives in this browser.',
-    goToImport: 'Go to import',
+    backupsBody: 'Your data only lives in this browser. Keep an encrypted copy to move it or restore it.',
+    exportTitle: 'Export',
+    exportBody: 'Save all your tasks, projects and files in an encrypted .vtsk file.',
     importTitle: 'Import',
-    importBody: 'Importing .vtsk files is not available yet.',
+    importBody: 'Restore a .vtsk backup into this browser.',
+    soon: 'Coming soon',
     settingsTitle: 'Settings',
     persistentStorage: 'Persistent storage',
     persistedYes: 'Yes',

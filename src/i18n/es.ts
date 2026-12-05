@@ -1,4 +1,5 @@
 import type { Messages } from './en'
+import { projectsEs, selectionEs, trashEs } from './es-manage'
 
 function count(value: number, one: string, other: string): string {
   return `${value} ${value === 1 ? one : other}`
@@ -26,12 +27,20 @@ export const es: Messages = {
   },
   colors: {
     blue: 'Azul',
-    amber: 'Ámbar',
+    indigo: 'Índigo',
     purple: 'Morado',
-    green: 'Verde',
     pink: 'Rosa',
-    teal: 'Turquesa',
+    rose: 'Frambuesa',
     red: 'Rojo',
+    orange: 'Naranja',
+    amber: 'Ámbar',
+    yellow: 'Amarillo',
+    lime: 'Lima',
+    green: 'Verde',
+    emerald: 'Esmeralda',
+    teal: 'Turquesa',
+    cyan: 'Cian',
+    brown: 'Marrón',
     gray: 'Gris',
   },
   common: {
@@ -44,7 +53,6 @@ export const es: Messages = {
     home: 'Inicio',
     upcoming: 'Calendario',
     all: 'Todas',
-    completed: 'Completadas',
     projects: 'Proyectos',
     newProject: 'Nuevo proyecto',
     noProjects: 'Aún no hay proyectos.',
@@ -63,21 +71,17 @@ export const es: Messages = {
   backup: {
     title: 'Última copia cifrada',
     never: 'Nunca has exportado',
-    summary: (when, tasks) => `${when} · ${count(tasks, 'tarea', 'tareas')}`,
-    export: 'Exportar',
-    import: 'Importar',
   },
   views: {
     home: 'Inicio',
     today: 'Hoy',
     upcoming: 'Calendario',
     all: 'Todas',
-    completed: 'Completadas',
     projectFallback: 'Proyecto',
     noDate: 'Sin fecha',
     overdue: 'Atrasadas',
     nextDays: (days) => `Próximos ${days} días`,
-    pending: 'Pendientes',
+    trashed: 'Eliminadas',
     pendingCount: (pending) => count(pending, 'pendiente', 'pendientes'),
     taskCount: (tasks) => count(tasks, 'tarea', 'tareas'),
     resultCount: (results) => count(results, 'resultado', 'resultados'),
@@ -108,7 +112,9 @@ export const es: Messages = {
     period: 'Periodo',
     days: (days) => `${days} días`,
     projects: 'Proyectos a mostrar',
-    projectsHint: 'Si no marcas ninguno, se muestran los que tienen más tareas pendientes.',
+    projectsHint:
+      'Solo aparecen los que tienen tareas pendientes. Los que marques salen siempre; los huecos libres se llenan con los que tienen más.',
+    noBusyProjects: 'No hay proyectos con tareas pendientes.',
     projectLimit: 'Número de proyectos',
     sections: 'Secciones',
     columns: 'Columnas',
@@ -139,9 +145,7 @@ export const es: Messages = {
     project: 'Proyecto',
     priorityColumn: 'Prioridad',
     due: 'Fecha',
-    complete: (title) => `Completar: ${title}`,
     statusOf: (title, current) => `Estado de ${title}: ${current}. Cambiar estado`,
-    reopen: (title) => `Marcar como pendiente: ${title}`,
     priority: (label) => `Prioridad: ${label}`,
   },
   priority: {
@@ -181,6 +185,7 @@ export const es: Messages = {
     attachments: 'Archivos',
     addFile: 'Añadir archivos',
     dropHint: 'Arrastra archivos aquí o usa «Añadir archivos». Hasta 25 MB cada uno.',
+    noFiles: 'Sin archivos.',
     openFile: (name) => `Abrir ${name}`,
     downloadFile: (name) => `Descargar ${name}`,
     removeFile: (name) => `Eliminar ${name}`,
@@ -209,6 +214,8 @@ export const es: Messages = {
     noTasksOn: 'No hay nada para este día.',
     emptyDay: 'Sin tareas',
   },
+  trash: trashEs,
+  selection: selectionEs,
   taskPage: {
     back: 'Volver',
     openFull: 'Abrir en pantalla completa',
@@ -222,6 +229,7 @@ export const es: Messages = {
     title: 'Nueva tarea',
     submit: 'Crear tarea',
   },
+  projects: projectsEs,
   newProject: {
     title: 'Nuevo proyecto',
     name: 'Nombre',
@@ -230,17 +238,19 @@ export const es: Messages = {
   },
   validation: {
     titleRequired: 'Escribe un título',
-    titleTooLong: 'Máximo 500 caracteres',
+    titleTooLong: 'Máximo 120 caracteres',
     nameRequired: 'Escribe un nombre',
-    nameTooLong: 'Máximo 60 caracteres',
+    nameTooLong: 'Máximo 30 caracteres',
   },
   pages: {
     backupsTitle: 'Copias de seguridad',
     backupsBody:
-      'La exportación cifrada a ficheros .vtsk aún no está disponible. Mientras tanto, tus datos solo viven en este navegador.',
-    goToImport: 'Ir a importar',
+      'Tus datos solo viven en este navegador. Guarda una copia cifrada para llevarlos a otro sitio o recuperarlos.',
+    exportTitle: 'Exportar',
+    exportBody: 'Guarda todas tus tareas, proyectos y archivos en un fichero .vtsk cifrado.',
     importTitle: 'Importar',
-    importBody: 'La importación de ficheros .vtsk aún no está disponible.',
+    importBody: 'Recupera una copia .vtsk en este navegador.',
+    soon: 'Próximamente',
     settingsTitle: 'Ajustes',
     persistentStorage: 'Almacenamiento persistente',
     persistedYes: 'Sí',
