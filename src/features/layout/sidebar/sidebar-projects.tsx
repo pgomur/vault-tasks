@@ -46,6 +46,7 @@ function ProjectItem({ project, count }: { project: Project; count: number }): R
 export function SidebarProjects({ projects, counts }: SidebarProjectsProps): ReactElement {
   const m = useMessages()
   const [open, setOpen] = useState(false)
+  const active = useMemo(() => projects.filter((project) => project.archivedAt === null), [projects])
   const openDialog = useCallback(() => {
     setOpen(true)
   }, [])
@@ -58,11 +59,9 @@ export function SidebarProjects({ projects, counts }: SidebarProjectsProps): Rea
         <Plus aria-hidden="true" />
       </SidebarGroupAction>
       <SidebarGroupContent>
-        {projects.length === 0 ? (
-          <p className="text-muted-foreground px-2 py-1 text-[13px]">{m.nav.noProjects}</p>
-        ) : null}
+        {active.length === 0 ? <p className="text-muted-foreground px-2 py-1 text-[13px]">{m.nav.noProjects}</p> : null}
         <SidebarMenu>
-          {projects.map((project) => (
+          {active.map((project) => (
             <ProjectItem key={project.id} project={project} count={counts.get(project.id) ?? 0} />
           ))}
         </SidebarMenu>

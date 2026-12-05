@@ -17,11 +17,11 @@ export function AppSidebar(): ReactElement {
         <Brand />
       </SidebarHeader>
       <SidebarContent>
-        <SidebarNav counts={counts} />
+        <SidebarNav />
         <SidebarProjects projects={projects} counts={counts.byProject} />
         <SidebarTags tags={counts.tags} />
       </SidebarContent>
-      <SidebarBottom taskCount={counts.alive} />
+      <SidebarBottom />
     </Sidebar>
   )
 }

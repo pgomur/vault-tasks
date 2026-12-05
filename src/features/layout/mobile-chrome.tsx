@@ -1,8 +1,8 @@
 import { Link, useMatchRoute } from '@tanstack/react-router'
 import { CalendarDays, Folder, House, Lock } from 'lucide-react'
-import { type ReactElement, useCallback } from 'react'
+import type { ReactElement } from 'react'
 import { Button } from '@/components/ui/button'
-import { SidebarTrigger, useSidebar } from '@/components/ui/sidebar'
+import { SidebarTrigger } from '@/components/ui/sidebar'
 import { useMessages } from '@/i18n/locale'
 
 const TAB =
@@ -18,14 +18,13 @@ export function MobileHeader(): ReactElement {
   )
 }
 
+function tab(active: boolean): string {
+  return active ? `${TAB} ${ACTIVE_TAB}` : TAB
+}
+
 export function MobileNav(): ReactElement {
   const m = useMessages()
   const matchRoute = useMatchRoute()
-  const { setOpenMobile } = useSidebar()
-  const openProjects = useCallback(() => {
-    setOpenMobile(true)
-  }, [setOpenMobile])
-  const tab = (active: boolean): string => (active ? `${TAB} ${ACTIVE_TAB}` : TAB)
   return (
     <nav
       aria-label={m.nav.mainNavigation}
@@ -43,9 +42,11 @@ export function MobileNav(): ReactElement {
           {m.nav.upcoming}
         </Link>
       </Button>
-      <Button variant="ghost" onClick={openProjects} className={TAB}>
-        <Folder aria-hidden="true" />
-        {m.nav.projects}
+      <Button asChild variant="ghost" className={tab(matchRoute({ to: '/projects' }) !== false)}>
+        <Link to="/projects">
+          <Folder aria-hidden="true" />
+          {m.nav.projects}
+        </Link>
       </Button>
       <Button asChild variant="ghost" className={tab(matchRoute({ to: '/backups' }) !== false)}>
         <Link to="/backups">

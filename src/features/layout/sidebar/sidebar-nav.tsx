@@ -1,66 +1,61 @@
 import { Link, useMatchRoute } from '@tanstack/react-router'
-import { CalendarDays, CircleCheck, House, List } from 'lucide-react'
+import { CalendarDays, Folder, House, List, Lock, type LucideIcon } from 'lucide-react'
 import type { ReactElement } from 'react'
 import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarMenu,
-  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar'
-import type { SidebarCounts } from '@/features/tasks/store/task-aggregates'
+import type { Messages } from '@/i18n/en'
 import { useMessages } from '@/i18n/locale'
-import { NAV_BADGE, NAV_ITEM } from './nav-styles'
+import { NAV_ITEM } from './nav-styles'
 import { useCloseOnNavigate } from './use-close-on-navigate'
 
-function Count({ value }: { value: number }): ReactElement | null {
-  return value === 0 ? null : <SidebarMenuBadge className={NAV_BADGE}>{value}</SidebarMenuBadge>
+type NavPath = '/' | '/calendar' | '/all' | '/projects' | '/backups'
+
+interface NavEntry {
+  to: NavPath
+  icon: LucideIcon
+  label: (m: Messages) => string
 }
 
-export function SidebarNav({ counts }: { counts: SidebarCounts }): ReactElement {
+const ENTRIES: readonly NavEntry[] = [
+  { to: '/', icon: House, label: (m) => m.nav.home },
+  { to: '/calendar', icon: CalendarDays, label: (m) => m.nav.upcoming },
+  { to: '/all', icon: List, label: (m) => m.nav.all },
+  { to: '/projects', icon: Folder, label: (m) => m.nav.projects },
+  { to: '/backups', icon: Lock, label: (m) => m.pages.backupsTitle },
+]
+
+function NavItem({ entry, onNavigate }: { entry: NavEntry; onNavigate: () => void }): ReactElement {
   const m = useMessages()
   const matchRoute = useMatchRoute()
+  const Icon = entry.icon
+  return (
+    <SidebarMenuItem>
+      <SidebarMenuButton asChild isActive={matchRoute({ to: entry.to }) !== false} className={NAV_ITEM}>
+        <Link to={entry.to} onClick={onNavigate}>
+          <Icon aria-hidden="true" />
+          {entry.label(m)}
+        </Link>
+      </SidebarMenuButton>
+    </SidebarMenuItem>
+  )
+}
+
+export function SidebarNav(): ReactElement {
+  const m = useMessages()
   const onNavigate = useCloseOnNavigate()
   return (
     <SidebarGroup>
       <SidebarGroupContent>
         <nav aria-label={m.nav.views}>
           <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={matchRoute({ to: '/' }) !== false} className={NAV_ITEM}>
-                <Link to="/" onClick={onNavigate}>
-                  <House aria-hidden="true" />
-                  {m.nav.home}
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={matchRoute({ to: '/calendar' }) !== false} className={NAV_ITEM}>
-                <Link to="/calendar" onClick={onNavigate}>
-                  <CalendarDays aria-hidden="true" />
-                  {m.nav.upcoming}
-                </Link>
-              </SidebarMenuButton>
-              <Count value={counts.upcoming} />
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={matchRoute({ to: '/all' }) !== false} className={NAV_ITEM}>
-                <Link to="/all" onClick={onNavigate}>
-                  <List aria-hidden="true" />
-                  {m.nav.all}
-                </Link>
-              </SidebarMenuButton>
-              <Count value={counts.all} />
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={matchRoute({ to: '/completed' }) !== false} className={NAV_ITEM}>
-                <Link to="/completed" onClick={onNavigate}>
-                  <CircleCheck aria-hidden="true" />
-                  {m.nav.completed}
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+            {ENTRIES.map((entry) => (
+              <NavItem key={entry.to} entry={entry} onNavigate={onNavigate} />
+            ))}
           </SidebarMenu>
         </nav>
       </SidebarGroupContent>
