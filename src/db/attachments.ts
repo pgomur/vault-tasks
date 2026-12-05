@@ -40,7 +40,7 @@ export async function addAttachments(
     [database.tasks, database.attachments, database.attachmentData],
     async () => {
       const task = await database.tasks.get(taskId)
-      if (task === undefined || task.deleted !== undefined) {
+      if (task === undefined || task.deleted !== undefined || task.trashedAt !== null) {
         return 0
       }
       await database.attachments.bulkAdd(records.map((record) => record.meta))

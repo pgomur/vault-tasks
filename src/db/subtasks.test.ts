@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { addAttachments } from './attachments'
 import { VaultDB } from './db'
 import { addSubtask, subtaskProgress } from './subtasks'
-import { createTask, deleteTask, setTaskDone, updateTask } from './tasks'
+import { createTask, setTaskStatus, updateTask } from './tasks'
+import { purgeTask } from './trash'
 import type { Task } from './types'
 
 let database: VaultDB
@@ -65,7 +66,7 @@ describe('subtasks as tasks', () => {
     expect(await load(child)).toMatchObject({ projectId: 'p1', parentId: parent })
     await updateTask(parent, { projectId: 'p2' }, database)
     expect((await childrenOf(parent)).map((task) => task.projectId)).toEqual(['p2', 'p2'])
-    await setTaskDone(child, true, database)
+    await setTaskStatus(child, 'done', database)
     expect(subtaskProgress(await childrenOf(parent))).toEqual({ done: 1, total: 2 })
   })
 
@@ -74,7 +75,7 @@ describe('subtasks as tasks', () => {
     const child = await newChild(parent, 'Book flights')
     const file = { name: 'a.txt', type: 'text/plain', size: 1, arrayBuffer: () => Promise.resolve(new ArrayBuffer(1)) }
     await addAttachments(child, [file], database)
-    await deleteTask(parent, database)
+    await purgeTask(parent, database)
     expect((await load(child)).deleted).toBeDefined()
     expect(await database.attachments.count()).toBe(0)
   })

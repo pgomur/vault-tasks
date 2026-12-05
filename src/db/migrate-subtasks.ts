@@ -20,6 +20,7 @@ function childOf(parent: StoredTask, subtask: LegacySubtask, id: string, order: 
     tags: [],
     order,
     parentId: parent.id,
+    trashedAt: null,
     ts: stampAll(TASK_FIELDS, stamp),
     updatedAt: stamp.t,
     createdAt: stamp.t,

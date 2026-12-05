@@ -22,6 +22,7 @@ export const TASK_FIELDS = [
   'tags',
   'order',
   'parentId',
+  'trashedAt',
 ] as const
 export type TaskField = (typeof TASK_FIELDS)[number]
 
@@ -50,6 +51,7 @@ export interface Task extends SyncMeta<TaskField> {
   tags: string[]
   order: string
   parentId: string | null
+  trashedAt: number | null
   createdAt: number
 }
 

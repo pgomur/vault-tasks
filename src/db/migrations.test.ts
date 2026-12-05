@@ -69,3 +69,25 @@ describe('migration to version 4', () => {
     expect(children[0]?.order.localeCompare('a0')).toBe(1)
   })
 })
+
+describe('migration to version 5', () => {
+  it('marks every existing task as not deleted and indexes deleted ones', async () => {
+    const legacy = new Dexie(name)
+    legacy.version(4).stores({
+      tasks: 'id, projectId, type, status, dueDate, order, updatedAt, *tags, parentId',
+      projects: 'id, order, updatedAt',
+      meta: 'key',
+      attachments: 'id, taskId',
+      attachmentData: 'id',
+    })
+    await legacy.table('tasks').add({ id: 't1', title: 'Old', parentId: null, order: 'a0', updatedAt: 1, ts: {} })
+    legacy.close()
+
+    const database = new VaultDB(name)
+    const task = await database.tasks.get('t1')
+    const trashed = await database.tasks.where('trashedAt').above(0).count()
+    database.close()
+    expect(task).toMatchObject({ title: 'Old', trashedAt: null })
+    expect(trashed).toBe(0)
+  })
+})

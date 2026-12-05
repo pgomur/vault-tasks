@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { MAX_ATTACHMENT_BYTES, addAttachments, attachmentBlob, listAttachments, removeAttachment } from './attachments'
 import { VaultDB } from './db'
-import { createTask, deleteTask } from './tasks'
+import { createTask } from './tasks'
+import { purgeTask } from './trash'
 
 let database: VaultDB
 
@@ -56,7 +57,7 @@ describe('attachments', () => {
     expect(await addAttachments('missing', [file('a.txt', 'x')], database)).toEqual({ added: 0, tooLarge: [] })
     const id = await createTask({ title: 'Report' }, database)
     await addAttachments(id, [file('a.txt', 'x')], database)
-    await deleteTask(id, database)
+    await purgeTask(id, database)
     expect(await database.attachments.count()).toBe(0)
     expect(await database.attachmentData.count()).toBe(0)
   })

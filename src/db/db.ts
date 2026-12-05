@@ -12,6 +12,15 @@ async function addTypeAndCreation(tx: Transaction): Promise<void> {
     })
 }
 
+async function addTrash(tx: Transaction): Promise<void> {
+  await tx
+    .table<Task>('tasks')
+    .toCollection()
+    .modify((task) => {
+      task.trashedAt ??= null
+    })
+}
+
 export class VaultDB extends Dexie {
   tasks!: EntityTable<Task, 'id'>
   projects!: EntityTable<Project, 'id'>
@@ -33,6 +42,9 @@ export class VaultDB extends Dexie {
     this.version(4)
       .stores({ tasks: 'id, projectId, type, status, dueDate, order, updatedAt, *tags, parentId' })
       .upgrade(convertChecklists)
+    this.version(5)
+      .stores({ tasks: 'id, projectId, type, status, dueDate, order, updatedAt, *tags, parentId, trashedAt' })
+      .upgrade(addTrash)
   }
 }
 

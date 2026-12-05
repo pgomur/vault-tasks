@@ -30,7 +30,7 @@ async function resolveParent(database: VaultDB, parentId: string | null | undefi
     return null
   }
   const parent = await database.tasks.get(parentId)
-  if (parent === undefined || parent.deleted !== undefined || parent.parentId !== null) {
+  if (parent === undefined || parent.deleted !== undefined || parent.trashedAt !== null || parent.parentId !== null) {
     throw new Error('Subtasks need an existing top-level parent task')
   }
   return parent
@@ -54,6 +54,7 @@ export async function createTask(input: NewTask, database: VaultDB = db): Promis
       tags: input.tags ?? [],
       order: generateKeyBetween(last?.order ?? null, null),
       parentId: parent?.id ?? null,
+      trashedAt: null,
       ts: stampAll(TASK_FIELDS, stamp),
       updatedAt: stamp.t,
       createdAt: stamp.t,
@@ -68,6 +69,7 @@ export async function createTask(input: NewTask, database: VaultDB = db): Promis
 function applyPatch(current: Task, patch: TaskPatch, stamp: Stamp): Task | null {
   const allowed: TaskPatch = { ...patch }
   delete allowed.parentId
+  delete allowed.trashedAt
   if (current.parentId !== null) {
     delete allowed.projectId
   }
@@ -92,75 +94,52 @@ function applyPatchForChild(child: Task, projectId: string | null, stamp: Stamp)
 }
 
 export function updateTask(id: string, patch: TaskPatch, database: VaultDB = db): Promise<void> {
-  return updateTaskWith(id, () => patch, database)
+  return updateTasksWith([id], () => patch, database)
 }
 
-export async function updateTaskWith(
+export function updateTaskWith(
   id: string,
+  makePatch: (current: Task) => TaskPatch | null,
+  database: VaultDB = db,
+): Promise<void> {
+  return updateTasksWith([id], makePatch, database)
+}
+
+function editable(task: Task | undefined): task is Task {
+  return task !== undefined && task.deleted === undefined && task.trashedAt === null
+}
+
+export async function updateTasksWith(
+  ids: readonly string[],
   makePatch: (current: Task) => TaskPatch | null,
   database: VaultDB = db,
 ): Promise<void> {
   const stamp = await newStamp(database)
   const written = await database.transaction('rw', database.tasks, async () => {
-    const current = await database.tasks.get(id)
-    if (current === undefined || current.deleted !== undefined) {
-      return []
-    }
-    const patch = makePatch(current)
-    const next = patch === null ? null : applyPatch(current, patch, stamp)
-    if (next === null) {
-      return []
-    }
-    await database.tasks.put(next)
-    const moved = next.projectId === current.projectId ? [] : await moveChildren(database, next, stamp)
-    return [next, ...moved]
+    const changes = (await database.tasks.bulkGet([...ids]))
+      .filter((task) => editable(task))
+      .flatMap((current) => {
+        const patch = makePatch(current)
+        const next = patch === null ? null : applyPatch(current, patch, stamp)
+        return next === null ? [] : [{ current, next }]
+      })
+    await database.tasks.bulkPut(changes.map((change) => change.next))
+    const moved = await Promise.all(
+      changes
+        .filter((change) => change.next.projectId !== change.current.projectId)
+        .map((change) => moveChildren(database, change.next, stamp)),
+    )
+    return [...changes.map((change) => change.next), ...moved.flat()]
   })
   if (written.length > 0) {
     emitTasksWritten(database, written)
   }
 }
 
+export function statusPatch(status: TaskStatus): TaskPatch {
+  return { status, completedAt: status === 'done' ? Date.now() : null }
+}
+
 export function setTaskStatus(id: string, status: TaskStatus, database: VaultDB = db): Promise<void> {
-  return updateTask(id, { status, completedAt: status === 'done' ? Date.now() : null }, database)
-}
-
-export function setTaskDone(id: string, done: boolean, database: VaultDB = db): Promise<void> {
-  return setTaskStatus(id, done ? 'done' : 'todo', database)
-}
-
-function tombstone(id: string, stamp: Stamp): Task {
-  return {
-    id,
-    projectId: null,
-    type: 'task',
-    title: '',
-    notes: '',
-    status: 'todo',
-    completedAt: null,
-    dueDate: null,
-    priority: 0,
-    tags: [],
-    order: '',
-    parentId: null,
-    ts: {},
-    deleted: stamp,
-    updatedAt: stamp.t,
-    createdAt: 0,
-  }
-}
-
-export async function deleteTask(id: string, database: VaultDB = db): Promise<void> {
-  const stamp = await newStamp(database)
-  const tables = [database.tasks, database.attachments, database.attachmentData]
-  const removed = await database.transaction('rw', tables, async () => {
-    const childIds = await database.tasks.where('parentId').equals(id).primaryKeys()
-    const ids = [id, ...childIds]
-    const attachmentIds = await database.attachments.where('taskId').anyOf(ids).primaryKeys()
-    await database.attachmentData.bulkDelete(attachmentIds)
-    await database.attachments.bulkDelete(attachmentIds)
-    const tombstones = ids.map((taskId) => tombstone(taskId, stamp))
-    await database.tasks.bulkPut(tombstones)
-    return tombstones
-  })
-  emitTasksWritten(database, removed)
+  return updateTask(id, statusPatch(status), database)
 }

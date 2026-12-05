@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { VaultDB } from './db'
-import { createTask, deleteTask, setTaskDone, setTaskStatus, updateTask } from './tasks'
+import { createTask, setTaskStatus, updateTask } from './tasks'
+import { purgeTask } from './trash'
 import { TASK_FIELDS, type Task } from './types'
 
 let database: VaultDB
@@ -50,9 +51,9 @@ describe('tasks', () => {
 describe('task status', () => {
   it('completing stores the completion time and reopening clears it', async () => {
     const id = await createTask({ title: 'Task' }, database)
-    await setTaskDone(id, true, database)
+    await setTaskStatus(id, 'done', database)
     expect((await load(id)).completedAt).toBeTypeOf('number')
-    await setTaskDone(id, false, database)
+    await setTaskStatus(id, 'todo', database)
     expect((await load(id)).completedAt).toBeNull()
   })
 
@@ -67,14 +68,14 @@ describe('task status', () => {
 
   it('can create a task after deleting all of them', async () => {
     const first = await createTask({ title: 'First' }, database)
-    await deleteTask(first, database)
+    await purgeTask(first, database)
     const second = await createTask({ title: 'Second' }, database)
     expect((await load(second)).order).not.toBe('')
   })
 
   it('deleting leaves an empty tombstone that can no longer be edited', async () => {
     const id = await createTask({ title: 'Secret', tags: ['private'] }, database)
-    await deleteTask(id, database)
+    await purgeTask(id, database)
     await updateTask(id, { title: 'Resurrected' }, database)
     const tombstone = await load(id)
     expect(tombstone.deleted).toBeDefined()
