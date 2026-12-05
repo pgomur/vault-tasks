@@ -1,36 +1,21 @@
 import type { ReactElement } from 'react'
 import { Item } from '@/components/ui/item'
 import type { Task } from '@/db/types'
-import { useMessages } from '@/i18n/locale'
-import { formatDue } from '@/lib/dates'
 import { cn } from '@/lib/utils'
 import { StatusBadge } from '@/features/tasks/shared/status-badge'
 import { TaskKeyLabel } from '@/features/tasks/keys/task-key-label'
 import { HierarchyBadge } from '@/features/tasks/subtasks/hierarchy-badge'
 import { useTaskOpener } from '@/features/tasks/page/use-task-opener'
+import { MetaDue } from './due-cell'
 
-function isOverdue(task: Task, today: string): boolean {
-  return task.status !== 'done' && task.dueDate !== null && task.dueDate < today
-}
-
-export function DueText({ task, today }: { task: Task; today: string }): ReactElement | null {
-  const m = useMessages()
-  if (task.dueDate === null) {
-    return null
-  }
-  return (
-    <span className={cn('whitespace-nowrap', isOverdue(task, today) && 'text-warning')}>
-      {formatDue(task.dueDate, today, m.dates)}
-    </span>
-  )
-}
+export { DueCell } from './due-cell'
 
 function MobileMeta({ task, today }: { task: Task; today: string }): ReactElement {
   return (
     <span className="text-muted-foreground flex flex-wrap items-center gap-2 text-xs lg:hidden">
       <TaskKeyLabel task={task} />
       <StatusBadge status={task.status} />
-      <DueText task={task} today={today} />
+      <MetaDue task={task} today={today} />
       <HierarchyBadge task={task} />
     </span>
   )
@@ -55,6 +40,7 @@ export function RowTitle({ task, today, onSelect }: RowTitleProps): ReactElement
           className={cn(
             'max-lg:line-clamp-2 max-lg:wrap-anywhere lg:truncate',
             task.status === 'done' && 'text-muted-foreground line-through',
+            task.trashedAt !== null && 'text-muted-foreground',
           )}
         >
           {task.title}

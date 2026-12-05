@@ -5,9 +5,9 @@ import { PriorityFlag } from '@/features/tasks/shared/priority-flag'
 import { StatusMenu } from '@/features/tasks/shared/status-menu'
 import { cn } from '@/lib/utils'
 import type { VisibleColumns } from './columns'
-import { TaskCheck } from './task-check'
-import { EmptyCell, PriorityCell, ProjectCell } from './task-row-cells'
-import { DueText, RowTitle } from './task-row-title'
+import { RowSelect } from '@/features/tasks/selection/row-select'
+import { PriorityCell, ProjectCell } from './task-row-cells'
+import { DueCell, RowTitle } from './task-row-title'
 
 interface TaskRowProps {
   task: Task
@@ -24,11 +24,11 @@ function TaskRowView({ task, project, today, selected, columns, gridStyle, onSel
     <div
       style={gridStyle}
       className={cn(
-        'flex items-start border-b lg:grid lg:items-center lg:gap-x-3 lg:rounded-lg lg:border-0 lg:px-2',
+        'flex items-start border-b pl-1 lg:grid lg:items-center lg:gap-x-3 lg:rounded-lg lg:border-0 lg:px-2',
         selected && 'lg:bg-accent',
       )}
     >
-      <TaskCheck task={task} />
+      <RowSelect task={task} />
       {columns.key ? <TaskKeyLabel task={task} className="hidden lg:flex" /> : null}
       <RowTitle task={task} today={today} onSelect={onSelect} />
       {columns.status ? (
@@ -40,7 +40,7 @@ function TaskRowView({ task, project, today, selected, columns, gridStyle, onSel
       {columns.project ? <ProjectCell project={project} /> : null}
       {columns.due ? (
         <span className="text-muted-foreground hidden text-xs lg:block">
-          {task.dueDate === null ? <EmptyCell /> : <DueText task={task} today={today} />}
+          <DueCell task={task} today={today} />
         </span>
       ) : null}
       <PriorityFlag task={task} className="flex h-11 items-center justify-end pr-2 lg:hidden" iconClassName="size-4" />
