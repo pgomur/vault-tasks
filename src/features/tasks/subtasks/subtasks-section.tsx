@@ -45,10 +45,11 @@ export function SubtasksSection({ task, onOpenTask }: { task: Task } & TaskOpenP
   const m = useMessages()
   const labelId = useId()
   const subtasks = useSubtasks(task.id)
-  if (task.parentId !== null) {
+  const { done, total } = subtaskProgress(subtasks)
+  const trashed = task.trashedAt !== null
+  if (task.parentId !== null || (trashed && total === 0)) {
     return null
   }
-  const { done, total } = subtaskProgress(subtasks)
   return (
     <section aria-labelledby={labelId} className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-3">
@@ -69,7 +70,7 @@ export function SubtasksSection({ task, onOpenTask }: { task: Task } & TaskOpenP
           </ul>
         </>
       )}
-      <AddSubtask parentId={task.id} />
+      {trashed ? null : <AddSubtask parentId={task.id} />}
     </section>
   )
 }
