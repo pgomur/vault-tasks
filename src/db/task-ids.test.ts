@@ -45,6 +45,7 @@ function placeholder(prefix: string): Task {
     priority: 0,
     tags: [],
     order: 'a0',
+    parentId: null,
     ts: {},
     updatedAt: 0,
     createdAt: 0,

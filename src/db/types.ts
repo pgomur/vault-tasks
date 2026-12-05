@@ -21,6 +21,7 @@ export const TASK_FIELDS = [
   'priority',
   'tags',
   'order',
+  'parentId',
 ] as const
 export type TaskField = (typeof TASK_FIELDS)[number]
 
@@ -30,6 +31,12 @@ export type TaskStatus = (typeof TASK_STATUSES)[number]
 export const TASK_TYPES = ['task', 'bug', 'improvement'] as const
 export type TaskType = (typeof TASK_TYPES)[number]
 export type Priority = 0 | 1 | 2 | 3
+
+export interface LegacySubtask {
+  id: string
+  title: string
+  done: boolean
+}
 
 export interface Task extends SyncMeta<TaskField> {
   projectId: string | null
@@ -42,6 +49,7 @@ export interface Task extends SyncMeta<TaskField> {
   priority: Priority
   tags: string[]
   order: string
+  parentId: string | null
   createdAt: number
 }
 
@@ -53,6 +61,20 @@ export interface Project extends SyncMeta<ProjectField> {
   color: string
   order: string
   archivedAt: number | null
+}
+
+export interface Attachment {
+  id: string
+  taskId: string
+  name: string
+  type: string
+  size: number
+  createdAt: number
+}
+
+export interface AttachmentData {
+  id: string
+  data: ArrayBuffer
 }
 
 export interface MetaEntry {

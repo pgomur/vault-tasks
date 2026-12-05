@@ -24,6 +24,7 @@ describe('VaultDB', () => {
       priority: 1,
       tags: ['home'],
       order: 'a0',
+      parentId: null,
       ts: {},
       updatedAt: Date.now(),
       createdAt: Date.now(),

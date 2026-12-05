@@ -1,5 +1,6 @@
 import { Dexie, type EntityTable, type Transaction } from 'dexie'
-import type { MetaEntry, Project, Task } from './types'
+import { convertChecklists } from './migrate-subtasks'
+import type { Attachment, AttachmentData, MetaEntry, Project, Task } from './types'
 
 async function addTypeAndCreation(tx: Transaction): Promise<void> {
   await tx
@@ -15,6 +16,8 @@ export class VaultDB extends Dexie {
   tasks!: EntityTable<Task, 'id'>
   projects!: EntityTable<Project, 'id'>
   meta!: EntityTable<MetaEntry, 'key'>
+  attachments!: EntityTable<Attachment, 'id'>
+  attachmentData!: EntityTable<AttachmentData, 'id'>
 
   constructor(name = 'vault-tasks') {
     super(name)
@@ -26,6 +29,10 @@ export class VaultDB extends Dexie {
     this.version(2)
       .stores({ tasks: 'id, projectId, type, status, dueDate, order, updatedAt, *tags' })
       .upgrade(addTypeAndCreation)
+    this.version(3).stores({ attachments: 'id, taskId', attachmentData: 'id' })
+    this.version(4)
+      .stores({ tasks: 'id, projectId, type, status, dueDate, order, updatedAt, *tags, parentId' })
+      .upgrade(convertChecklists)
   }
 }
 
