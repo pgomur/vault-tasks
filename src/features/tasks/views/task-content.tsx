@@ -7,7 +7,7 @@ import { useMessages } from '@/i18n/locale'
 import { useViewMode } from '@/lib/view-mode'
 import { TaskListBody } from './task-list-body'
 import { useTableOptions } from './use-table-options'
-import type { View, ViewModel } from './views'
+import { type View, type ViewModel, viewKey } from './views'
 
 interface TaskContentProps {
   view: View
@@ -24,7 +24,7 @@ export function TaskContent({ view, model, allowBoard, detailOpen, ...shared }: 
   const m = useMessages()
   const mode = useViewMode()
   const { columns, filters } = useTableOptions(view)
-  const { filter, setFilter, model: shown, active } = useTaskFilter(model, filters)
+  const { filter, setFilter, model: shown, active } = useTaskFilter(model, filters, viewKey(view))
   const toolbar = (
     <FilterToolbar
       filter={filter}

@@ -1,7 +1,7 @@
 import type { NewTask } from '@/db/tasks'
 import type { Project, Task } from '@/db/types'
 import type { Messages } from '@/i18n/en'
-import { addDays, formatDueLong, formatLongDay } from '@/lib/dates'
+import { addDays, formatLongDay } from '@/lib/dates'
 import { type TaskIndex, dueKey, firstIndex, NO_DUE } from '@/features/tasks/store/task-index'
 import { parseKeyQuery } from '@/features/tasks/keys/task-key'
 import { matchesSearch, normalizeSearch } from '@/features/tasks/shared/search'
@@ -76,33 +76,8 @@ function homeView(index: TaskIndex, today: string, sections: HomeSections, m: Vi
   }
 }
 
-function groupByDay(tasks: readonly Task[], today: string, m: ViewMessages): TaskGroup[] {
-  const groups: TaskGroup[] = []
-  let current: Task[] = []
-  let day = ''
-  for (const task of tasks) {
-    const due = dueKey(task)
-    if (due !== day) {
-      current = []
-      day = due
-      groups.push(group(day, formatDueLong(day, today, m.dates), current))
-    }
-    current.push(task)
-  }
-  return groups
-}
-
-function upcomingView(index: TaskIndex, today: string, m: ViewMessages): BaseModel {
-  const from = firstIndex(index.pending, (t) => dueKey(t) > today)
-  const to = firstIndex(index.pending, (t) => dueKey(t) >= NO_DUE)
-  const upcoming = index.pending.slice(from, to)
-  return {
-    title: m.views.upcoming,
-    subtitle: m.views.taskCount(upcoming.length),
-    groups: groupByDay(upcoming, today, m),
-    emptyText: m.views.emptyUpcoming,
-    newTask: {},
-  }
+function upcomingView(m: ViewMessages): BaseModel {
+  return { title: m.views.upcoming, subtitle: '', groups: [], emptyText: '', newTask: {} }
 }
 
 function listView(
@@ -167,7 +142,7 @@ function buildBase(view: View, index: TaskIndex, projects: Project[], today: str
     return homeView(index, today, view.sections, m)
   }
   if (view.kind === 'upcoming') {
-    return upcomingView(index, today, m)
+    return upcomingView(m)
   }
   if (view.kind === 'all') {
     return listView(m.views.all, { pending: index.pending, done: [] }, m, {})

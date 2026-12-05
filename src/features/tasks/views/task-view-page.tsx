@@ -1,26 +1,22 @@
 import { type ReactElement, Suspense, useCallback, useState } from 'react'
-import { HomeChartsSlot } from '@/features/tasks/home/home-charts-slot'
-import { useHomeHeaderExtra } from '@/features/tasks/home/use-home-header-extra'
-import { LazyNewTaskDialog } from '@/features/tasks/lazy-dialogs'
-import { TaskContent } from './task-content'
 import { TaskDetailHost } from '@/features/tasks/detail/task-detail-host'
+import { LazyNewTaskDialog } from '@/features/tasks/lazy-dialogs'
+import { TaskViewBody } from './task-view-body'
 import { TaskViewSkeleton } from './task-view-skeleton'
-import { NewTaskFab, ViewHeader } from './view-header'
+import { useHeaderExtra } from './use-header-extra'
+import { useNewTask } from './use-new-task'
 import { useTaskView } from './use-task-view'
-import { type View, viewKey } from './views'
+import { NewTaskFab, ViewHeader } from './view-header'
+import type { View } from './views'
 
 export function TaskViewPage({ view }: { view: View }): ReactElement {
   const { byId, projects, today, model } = useTaskView(view)
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [newOpen, setNewOpen] = useState(false)
-  const openNew = useCallback(() => {
-    setNewOpen(true)
-  }, [])
+  const newTask = useNewTask()
   const closeDetail = useCallback(() => {
     setSelectedId(null)
   }, [])
-  const isHome = view.kind === 'home'
-  const extra = useHomeHeaderExtra(isHome, projects)
+  const extra = useHeaderExtra(view.kind, projects)
   if (byId === undefined || projects === undefined || model === undefined) {
     return <TaskViewSkeleton />
   }
@@ -32,28 +28,31 @@ export function TaskViewPage({ view }: { view: View }): ReactElement {
         <ViewHeader
           title={model.title}
           subtitle={model.subtitle}
-          showToggle={!isHome}
+          showToggle={view.kind !== 'home' && view.kind !== 'upcoming'}
           extra={extra}
-          onNewTask={openNew}
+          onNewTask={newTask.openNew}
         />
-        {isHome ? <HomeChartsSlot /> : null}
-        <TaskContent
-          key={viewKey(view)}
+        <TaskViewBody
           view={view}
           model={model}
           projects={projects}
           today={today}
-          allowBoard={!isHome}
           selectedId={selectedId}
           detailOpen={selected !== undefined}
           onSelect={setSelectedId}
+          onCreateOn={newTask.openOn}
         />
       </div>
-      <TaskDetailHost task={selected} projects={projects} onClose={closeDetail} />
-      <NewTaskFab onClick={openNew} />
-      {newOpen ? (
+      <TaskDetailHost task={selected} projects={projects} onClose={closeDetail} onOpenTask={setSelectedId} />
+      <NewTaskFab calendar={view.kind === 'upcoming'} onClick={newTask.openNew} />
+      {newTask.open ? (
         <Suspense fallback={null}>
-          <LazyNewTaskDialog open onOpenChange={setNewOpen} projects={projects} defaults={model.newTask} />
+          <LazyNewTaskDialog
+            open
+            onOpenChange={newTask.setOpen}
+            projects={projects}
+            defaults={newTask.defaults ?? model.newTask}
+          />
         </Suspense>
       ) : null}
     </div>

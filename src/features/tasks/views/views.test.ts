@@ -23,6 +23,7 @@ function task(overrides: Partial<Task>): Task {
     priority: 0,
     tags: [],
     order: 'a0',
+    parentId: null,
     ts: {},
     updatedAt: 0,
     createdAt: 0,
@@ -97,13 +98,12 @@ describe('filtered views', () => {
     expect(view.tasks).toHaveLength(2)
   })
 
-  it('Upcoming groups by day', () => {
-    const tasks = [task({ dueDate: '2026-11-29' }), task({ dueDate: '2026-11-29' }), task({ dueDate: '2026-12-10' })]
+  it('the calendar view only carries its title', () => {
+    const tasks = [task({ dueDate: '2026-11-29' }), task({ dueDate: '2026-12-10' })]
     const view = buildView({ kind: 'upcoming' }, indexTasks(tasks), [], TODAY, en)
-    expect(view.groups.map((g) => [g.label, g.tasks.length])).toEqual([
-      ['Tomorrow, Nov 29', 2],
-      ['Dec 10', 1],
-    ])
+    expect(view.title).toBe('Calendar')
+    expect(view.subtitle).toBe('')
+    expect(view.groups).toEqual([])
   })
 
   it('search ignores case and accents', () => {

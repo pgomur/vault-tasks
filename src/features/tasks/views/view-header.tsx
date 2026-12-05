@@ -18,7 +18,7 @@ export function ViewHeader({ title, subtitle, showToggle, extra, onNewTask }: Vi
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="flex min-w-0 flex-col gap-0.5">
         <h1 className="text-3xl font-semibold tracking-tight lg:text-[26px]">{title}</h1>
-        <p className="text-muted-foreground text-sm">{subtitle}</p>
+        {subtitle === '' ? null : <p className="text-muted-foreground text-sm">{subtitle}</p>}
       </div>
       <div className={showToggle ? 'flex w-full items-center gap-2.5 lg:w-auto' : 'flex items-center gap-2.5'}>
         {showToggle ? <ViewToggle className="w-full lg:w-auto" /> : null}
@@ -32,8 +32,11 @@ export function ViewHeader({ title, subtitle, showToggle, extra, onNewTask }: Vi
   )
 }
 
-export function NewTaskFab({ onClick }: { onClick: () => void }): ReactElement {
+export function NewTaskFab({ calendar, onClick }: { calendar: boolean; onClick: () => void }): ReactElement | null {
   const m = useMessages()
+  if (calendar) {
+    return null
+  }
   return (
     <Button
       size="icon"
