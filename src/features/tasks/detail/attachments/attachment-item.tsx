@@ -21,7 +21,7 @@ function Thumbnail({ attachment }: { attachment: Attachment }): ReactElement {
   )
 }
 
-function AttachmentButtons({ attachment }: { attachment: Attachment }): ReactElement {
+function AttachmentButtons({ attachment, readOnly }: { attachment: Attachment; readOnly: boolean }): ReactElement {
   const m = useMessages()
   const open = useCallback(() => {
     void openAttachment(attachment)
@@ -54,20 +54,22 @@ function AttachmentButtons({ attachment }: { attachment: Attachment }): ReactEle
       >
         <Download aria-hidden="true" />
       </Button>
-      <Button
-        variant="ghost"
-        size="icon"
-        className="size-8"
-        onClick={remove}
-        aria-label={m.detail.removeFile(attachment.name)}
-      >
-        <X aria-hidden="true" />
-      </Button>
+      {readOnly ? null : (
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-8"
+          onClick={remove}
+          aria-label={m.detail.removeFile(attachment.name)}
+        >
+          <X aria-hidden="true" />
+        </Button>
+      )}
     </span>
   )
 }
 
-export function AttachmentItem({ attachment }: { attachment: Attachment }): ReactElement {
+export function AttachmentItem({ attachment, readOnly }: { attachment: Attachment; readOnly: boolean }): ReactElement {
   const m = useMessages()
   return (
     <li className="flex items-center gap-3 rounded-lg border p-2">
@@ -78,7 +80,7 @@ export function AttachmentItem({ attachment }: { attachment: Attachment }): Reac
         </span>
         <span className="text-muted-foreground text-xs">{formatBytes(attachment.size, m.dates.locale)}</span>
       </span>
-      <AttachmentButtons attachment={attachment} />
+      <AttachmentButtons attachment={attachment} readOnly={readOnly} />
     </li>
   )
 }

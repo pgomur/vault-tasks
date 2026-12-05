@@ -100,7 +100,7 @@ const NO_TASKS: Task[] = []
 
 function groupByStatus(tasks: readonly Task[]): Map<TaskStatus, Task[]> {
   const groups = new Map<TaskStatus, Task[]>()
-  for (const task of tasks) {
+  for (const task of tasks.filter((item) => item.trashedAt === null)) {
     const list = groups.get(task.status)
     if (list === undefined) {
       groups.set(task.status, [task])

@@ -20,14 +20,11 @@ function ProblemMessage({ problem }: { problem: UploadProblem }): ReactElement |
   )
 }
 
-export function AttachmentsField({ taskId }: { taskId: string }): ReactElement {
+const IGNORE = (): void => undefined
+
+function AddFilesButton({ upload }: { upload: (files: File[]) => void }): ReactElement {
   const m = useMessages()
-  const labelId = useId()
-  const section = useRef<HTMLElement>(null)
   const input = useRef<HTMLInputElement>(null)
-  const attachments = useAttachments(taskId) ?? []
-  const [problem, upload] = useUpload(taskId)
-  const dragging = useFileDrop(section, upload)
   const pick = useCallback(() => {
     input.current?.click()
   }, [])
@@ -39,6 +36,24 @@ export function AttachmentsField({ taskId }: { taskId: string }): ReactElement {
     [upload],
   )
   return (
+    <>
+      <Button variant="ghost" size="sm" onClick={pick} className="text-muted-foreground -mr-2 h-7">
+        <Paperclip aria-hidden="true" />
+        {m.detail.addFile}
+      </Button>
+      <input ref={input} type="file" multiple hidden onChange={onChange} aria-label={m.detail.addFile} />
+    </>
+  )
+}
+
+export function AttachmentsField({ taskId, readOnly = false }: { taskId: string; readOnly?: boolean }): ReactElement {
+  const m = useMessages()
+  const labelId = useId()
+  const section = useRef<HTMLElement>(null)
+  const attachments = useAttachments(taskId) ?? []
+  const [problem, upload] = useUpload(taskId)
+  const dragging = useFileDrop(section, readOnly ? IGNORE : upload) && !readOnly
+  return (
     <section
       ref={section}
       aria-labelledby={labelId}
@@ -49,20 +64,16 @@ export function AttachmentsField({ taskId }: { taskId: string }): ReactElement {
           {m.detail.attachments}
           {attachments.length === 0 ? null : <span className="ml-1.5 tabular-nums">{attachments.length}</span>}
         </h3>
-        <Button variant="ghost" size="sm" onClick={pick} className="text-muted-foreground -mr-2 h-7">
-          <Paperclip aria-hidden="true" />
-          {m.detail.addFile}
-        </Button>
-        <input ref={input} type="file" multiple hidden onChange={onChange} aria-label={m.detail.addFile} />
+        {readOnly ? null : <AddFilesButton upload={upload} />}
       </div>
       {attachments.length === 0 ? (
         <p className="text-muted-foreground rounded-lg border border-dashed px-3 py-4 text-center text-xs">
-          {m.detail.dropHint}
+          {readOnly ? m.detail.noFiles : m.detail.dropHint}
         </p>
       ) : (
         <ul className="flex flex-col gap-2">
           {attachments.map((attachment) => (
-            <AttachmentItem key={attachment.id} attachment={attachment} />
+            <AttachmentItem key={attachment.id} attachment={attachment} readOnly={readOnly} />
           ))}
         </ul>
       )}

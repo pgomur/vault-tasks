@@ -20,6 +20,7 @@ function task(title: string, dueDate: string | null, done = false): Task {
     tags: [],
     order: 'a0',
     parentId: null,
+    trashedAt: null,
   }
 }
 
