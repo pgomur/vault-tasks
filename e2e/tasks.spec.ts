@@ -88,3 +88,32 @@ test('picks and clears a due date with the calendar', async ({ page, cspViolatio
   await expect(due).toHaveText('Pick a date')
   expect(await cspViolations()).toEqual([])
 })
+
+test('a task opens full screen with its own link and back keeps the filters', async ({ page, cspViolations }) => {
+  await page.goto('/#/all')
+  await addTask(page, 'Prepare the slides')
+  await addTask(page, 'Book the room')
+  await page.getByRole('searchbox', { name: 'Filter tasks…' }).fill('slides')
+  await page.getByRole('button', { name: /^Prepare the slides/u }).click()
+
+  await page.getByRole('link', { name: 'Open full screen' }).click()
+  await expect(page).toHaveURL(/#\/tasks\/VT-[0-9A-F]{6,}$/u)
+  const details = page.getByRole('complementary', { name: 'Details' })
+  await details.getByRole('radio', { name: 'High' }).click()
+  const link = page.url()
+
+  await page.getByRole('button', { name: 'Back' }).click()
+  await expect(page.getByRole('searchbox', { name: 'Filter tasks…' })).toHaveValue('slides')
+  await expect(page.getByRole('button', { name: /^Book the room/u })).toHaveCount(0)
+
+  await page.goto(link)
+  await page.reload()
+  await expect(page.getByRole('textbox', { name: 'Title' })).toHaveValue('Prepare the slides')
+  await expect(
+    page.getByRole('complementary', { name: 'Details' }).getByRole('radio', { name: 'High' }),
+  ).toHaveAttribute('aria-checked', 'true')
+
+  await page.goto('/#/tasks/VT-FFFFFF')
+  await expect(page.getByText('Task not found')).toBeVisible()
+  expect(await cspViolations()).toEqual([])
+})

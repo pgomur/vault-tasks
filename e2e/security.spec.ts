@@ -11,8 +11,8 @@ test('navigates, opens dialogs and registers the service worker without CSP viol
   await expect(page.getByRole('dialog', { name: 'New task' })).toBeVisible()
   await page.keyboard.press('Escape')
 
-  await page.getByRole('link', { name: 'Upcoming' }).click()
-  await expect(page.getByRole('heading', { name: 'Upcoming', level: 1 })).toBeVisible()
+  await page.getByRole('link', { name: 'Calendar' }).click()
+  await expect(page.getByRole('heading', { name: 'Calendar', level: 1 })).toBeVisible()
   await page.getByRole('link', { name: 'Settings' }).click()
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible()
