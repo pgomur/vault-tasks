@@ -30,6 +30,9 @@ export function StatusMenu({ task, adaptive = false, className }: StatusMenuProp
     },
     [task.id, task.status],
   )
+  if (task.trashedAt !== null) {
+    return <StatusBadge status={task.status} />
+  }
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
