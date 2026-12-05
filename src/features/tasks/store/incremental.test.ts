@@ -28,6 +28,7 @@ function makeTask(id: number, seed: number): Task {
     tags: seed % 5 === 0 ? ['errands'] : [],
     order: `a${seed % 7}`,
     parentId: null,
+    trashedAt: seed % 7 === 0 ? seed : null,
     ts: {},
     updatedAt: 0,
     createdAt: 0,
@@ -72,6 +73,6 @@ describe('incremental maintenance', () => {
 
   it('incremental counters match a full recount', () => {
     const { aggregates, byId } = simulate(5000)
-    expect(sidebarCounts(aggregates, '2026-11-28')).toEqual(sidebarCounts(rebuild(byId.values()), '2026-11-28'))
+    expect(sidebarCounts(aggregates)).toEqual(sidebarCounts(rebuild(byId.values())))
   })
 })

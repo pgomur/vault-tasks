@@ -39,9 +39,10 @@ export class ChildIndex {
 
   childrenOf(parentId: string, byId: ReadonlyMap<string, Task>): Task[] {
     const children: Task[] = []
+    const parentTrashed = (byId.get(parentId)?.trashedAt ?? null) !== null
     for (const id of this.byParent.get(parentId) ?? []) {
       const child = byId.get(id)
-      if (child !== undefined) {
+      if (child !== undefined && (child.trashedAt === null || parentTrashed)) {
         children.push(child)
       }
     }

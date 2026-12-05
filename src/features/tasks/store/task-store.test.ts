@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { db } from '@/db/db'
-import { createTask, deleteTask, setTaskStatus, updateTask } from '@/db/tasks'
+import { createTask, setTaskStatus, updateTask } from '@/db/tasks'
+import { purgeTask, restoreTask, trashTask } from '@/db/trash'
 import { indexTasks } from './task-index'
 import { type TaskSnapshot, getTaskSnapshot, subscribeTasks } from './task-store'
 
@@ -65,15 +66,19 @@ function pick<T>(items: readonly T[], seed: number): T {
 
 async function randomOperation(ids: string[], seed: number): Promise<void> {
   const target = pick(ids, seed)
-  const operation = seed % 4
+  const operation = seed % 6
   if (operation === 0) {
     ids.push(await createTask({ title: `T${seed}`, dueDate: pick(DUES, seed >> 3) }))
   } else if (operation === 1) {
     await setTaskStatus(target, pick(STATUSES, seed >> 2))
   } else if (operation === 2) {
     await updateTask(target, { dueDate: pick(DUES, seed >> 4) })
+  } else if (operation === 3) {
+    await trashTask(target)
+  } else if (operation === 4) {
+    await restoreTask(target)
   } else {
-    await deleteTask(target)
+    await purgeTask(target)
   }
 }
 
@@ -94,5 +99,6 @@ describe('incremental index consistency', () => {
     const rebuilt = indexTasks(await db.tasks.toArray())
     expect(current().index.pending.map((task) => task.id)).toEqual(rebuilt.pending.map((task) => task.id))
     expect(current().index.done.map((task) => task.id)).toEqual(rebuilt.done.map((task) => task.id))
+    expect(current().index.trashed.map((task) => task.id)).toEqual(rebuilt.trashed.map((task) => task.id))
   })
 })

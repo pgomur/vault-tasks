@@ -19,6 +19,7 @@ function task(id: string, parentId: string | null, order: string, deleted = fals
     tags: [],
     order,
     parentId,
+    trashedAt: null,
     ...(deleted ? { deleted: { t: 1, d: 'device' } } : {}),
   }
 }
@@ -37,5 +38,17 @@ describe('child index', () => {
     byId.set('b', removed)
     expect(index.childrenOf('p', byId).map((child) => child.id)).toEqual(['a'])
     expect(index.childrenOf('nobody', byId)).toEqual([])
+  })
+
+  it('hides deleted children of a live parent but shows them for a deleted parent', () => {
+    const index = new ChildIndex()
+    const kept = task('a', 'p', 'a1')
+    const trashed = { ...task('b', 'p', 'a2'), trashedAt: 5 }
+    const parent = task('p', null, 'a0')
+    const byId = new Map([kept, trashed, parent].map((item) => [item.id, item]))
+    index.reset(byId.values())
+    expect(index.childrenOf('p', byId).map((child) => child.id)).toEqual(['a'])
+    byId.set('p', { ...parent, trashedAt: 5 })
+    expect(index.childrenOf('p', byId).map((child) => child.id)).toEqual(['a', 'b'])
   })
 })
