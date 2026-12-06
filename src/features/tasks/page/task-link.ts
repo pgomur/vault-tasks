@@ -1,4 +1,4 @@
-export function taskPath(key: string): string {
+function taskPath(key: string): string {
   return `/tasks/${key}`
 }
 

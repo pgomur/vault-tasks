@@ -13,27 +13,22 @@ export function dueKey(task: Task): string {
   return task.dueDate ?? NO_DUE
 }
 
-export function compareDone(a: Task, b: Task): number {
-  const diff = (b.completedAt ?? 0) - (a.completedAt ?? 0)
-  if (diff !== 0) {
-    return diff
+function newestFirst(time: (task: Task) => number | null): (a: Task, b: Task) => number {
+  return (a, b) => {
+    const diff = (time(b) ?? 0) - (time(a) ?? 0)
+    if (diff !== 0) {
+      return diff
+    }
+    if (a.id === b.id) {
+      return 0
+    }
+    return a.id < b.id ? -1 : 1
   }
-  if (a.id === b.id) {
-    return 0
-  }
-  return a.id < b.id ? -1 : 1
 }
 
-export function compareTrashed(a: Task, b: Task): number {
-  const diff = (b.trashedAt ?? 0) - (a.trashedAt ?? 0)
-  if (diff !== 0) {
-    return diff
-  }
-  if (a.id === b.id) {
-    return 0
-  }
-  return a.id < b.id ? -1 : 1
-}
+export const compareDone = newestFirst((task) => task.completedAt)
+
+export const compareTrashed = newestFirst((task) => task.trashedAt)
 
 export function firstIndex(list: readonly Task[], predicate: (task: Task) => boolean): number {
   let low = 0

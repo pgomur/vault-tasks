@@ -65,3 +65,21 @@ test('files are kept with the task', async ({ page, cspViolations }) => {
   await expect(details.getByText('notes.txt')).toBeHidden()
   expect(await cspViolations()).toEqual([])
 })
+
+test('files can be dropped on the task', async ({ page, cspViolations }) => {
+  await page.goto('/#/all')
+  await addTask(page, 'Sort the receipts')
+  await page.getByRole('button', { name: /^Sort the receipts/u }).click()
+  const files = page.getByRole('complementary', { name: 'Task details' }).getByRole('region', { name: 'Files' })
+  const transfer = await page.evaluateHandle(() => {
+    const data = new DataTransfer()
+    data.items.add(new File(['Total 42'], 'receipt.txt', { type: 'text/plain' }))
+    return data
+  })
+  await files.dispatchEvent('dragover', { dataTransfer: transfer })
+  await expect(files).toHaveClass(/ring-2/u)
+  await files.dispatchEvent('drop', { dataTransfer: transfer })
+  await expect(files.getByText('receipt.txt')).toBeVisible()
+  await expect(files).not.toHaveClass(/ring-2/u)
+  expect(await cspViolations()).toEqual([])
+})

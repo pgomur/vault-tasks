@@ -3,7 +3,7 @@ import type { ColumnKey, FilterKey, SectionKey } from '@/features/tasks/home/hom
 import { UPCOMING_DAYS } from '@/features/tasks/views/views'
 import { useMessages } from '@/i18n/locale'
 
-export interface FlagLabels {
+interface FlagLabels {
   sections: Record<SectionKey, string>
   columns: Record<ColumnKey, string>
   filters: Record<FilterKey, string>

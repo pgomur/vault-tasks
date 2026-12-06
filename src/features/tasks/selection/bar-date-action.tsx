@@ -1,7 +1,7 @@
 import { CalendarDays, X } from 'lucide-react'
 import { type ReactElement, useCallback } from 'react'
-import { DatePickerCalendar } from '@/components/date-picker/date-picker-calendar'
-import { Button } from '@/components/ui/button'
+import { ClearDateFooter } from '@/components/date-picker/clear-date-footer'
+import { LazyDatePickerCalendar } from '@/components/date-picker/lazy-calendars'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useMessages } from '@/i18n/locale'
 import { toISODate } from '@/lib/dates'
@@ -32,13 +32,11 @@ export function DateAction({ bulk }: { bulk: Bulk }): ReactElement {
         <BarButton icon={DATE_ICON} label={m.selection.date} />
       </PopoverTrigger>
       <PopoverContent side="top" className="w-auto p-0">
-        <DatePickerCalendar selected={undefined} localeTag={m.dates.locale} onSelect={pick} />
-        <div className="border-t p-2">
-          <Button variant="ghost" size="sm" className="w-full" onClick={clearDate}>
-            <X aria-hidden="true" />
-            {m.selection.clearDate}
-          </Button>
-        </div>
+        <LazyDatePickerCalendar selected={undefined} localeTag={m.dates.locale} onSelect={pick} />
+        <ClearDateFooter onClear={clearDate}>
+          <X aria-hidden="true" />
+          {m.selection.clearDate}
+        </ClearDateFooter>
       </PopoverContent>
     </Popover>
   )

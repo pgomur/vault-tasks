@@ -1,45 +1,12 @@
-import { Plus } from 'lucide-react'
-import { type ChangeEvent, type KeyboardEvent, type ReactElement, useCallback, useId, useState } from 'react'
-import { Input } from '@/components/ui/input'
-import { MAX_SUBTASK_LENGTH, addSubtask, subtaskProgress } from '@/db/subtasks'
+import { type ReactElement, useId } from 'react'
+import { subtaskProgress } from '@/db/subtasks'
 import type { Task } from '@/db/types'
 import { useMessages } from '@/i18n/locale'
+import { AddSubtask } from './add-subtask'
 import { SubtaskBar } from './subtask-bar'
 import { SubtaskItem } from './subtask-item'
 import type { TaskOpenProps } from './task-link-title'
 import { useSubtasks } from './use-subtasks'
-
-function AddSubtask({ parentId }: { parentId: string }): ReactElement {
-  const m = useMessages()
-  const [draft, setDraft] = useState('')
-  const onChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
-    setDraft(event.target.value)
-  }, [])
-  const onKeyDown = useCallback(
-    (event: KeyboardEvent<HTMLInputElement>) => {
-      if (event.key === 'Enter' && draft.trim() !== '') {
-        event.preventDefault()
-        void addSubtask(parentId, draft)
-        setDraft('')
-      }
-    },
-    [parentId, draft],
-  )
-  return (
-    <div className="text-muted-foreground flex items-center gap-2">
-      <Plus aria-hidden="true" className="ml-1 size-4 shrink-0" />
-      <Input
-        value={draft}
-        onChange={onChange}
-        onKeyDown={onKeyDown}
-        maxLength={MAX_SUBTASK_LENGTH}
-        placeholder={m.detail.addSubtask}
-        aria-label={m.detail.addSubtask}
-        className="h-8 border-transparent bg-transparent px-1.5 shadow-none dark:bg-transparent"
-      />
-    </div>
-  )
-}
 
 export function SubtasksSection({ task, onOpenTask }: { task: Task } & TaskOpenProps): ReactElement | null {
   const m = useMessages()

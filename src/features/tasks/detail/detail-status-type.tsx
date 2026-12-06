@@ -6,7 +6,7 @@ import { TASK_STATUSES, TASK_TYPES, type Task, type TaskStatus, type TaskType } 
 import { useMessages } from '@/i18n/locale'
 import { cn } from '@/lib/utils'
 import { STATUS_BADGE_CLASS, STATUS_DOT_CLASS, STATUS_SELECT_CLASS } from '@/features/tasks/shared/task-meta'
-import { TypeIcon } from '@/features/tasks/shared/type-icon'
+import { TypeOptions } from '@/features/tasks/shared/type-options'
 
 const TRIGGER = 'w-full data-[size=default]:h-11 lg:data-[size=default]:h-9'
 
@@ -77,14 +77,7 @@ function TypeSelect({ task }: { task: Task }): ReactElement {
         <SelectTrigger id={`type-${task.id}`} className={TRIGGER}>
           <SelectValue />
         </SelectTrigger>
-        <SelectContent>
-          {TASK_TYPES.map((type) => (
-            <SelectItem key={type} value={type}>
-              <TypeIcon type={type} decorative />
-              {m.types[type]}
-            </SelectItem>
-          ))}
-        </SelectContent>
+        <TypeOptions />
       </Select>
     </div>
   )

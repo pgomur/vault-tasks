@@ -4,7 +4,7 @@ import type { FilterVisibility } from '@/features/tasks/filters/task-filter'
 import { ALL_COLUMNS, type TableColumns } from '@/features/tasks/list/columns'
 import type { View } from './views'
 
-export interface TableOptions {
+interface TableOptions {
   columns: TableColumns
   filters: FilterVisibility
 }

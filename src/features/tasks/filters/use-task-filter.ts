@@ -4,7 +4,7 @@ import { filterModel } from './filter-model'
 import { finishReturn, initialFilter, rememberFilter } from './return-filter'
 import { type FilterVisibility, type TaskFilter, isFilterActive, visibleFilter } from './task-filter'
 
-export interface TaskFilterState {
+interface TaskFilterState {
   filter: TaskFilter
   setFilter: Dispatch<SetStateAction<TaskFilter>>
   model: ViewModel

@@ -3,7 +3,7 @@ import type { NewTask } from '@/db/tasks'
 
 type Defaults = Omit<NewTask, 'title'>
 
-export interface NewTaskState {
+interface NewTaskState {
   open: boolean
   defaults: Defaults | null
   openNew: () => void

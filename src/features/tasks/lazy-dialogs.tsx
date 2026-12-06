@@ -4,8 +4,8 @@ export const LazyNewTaskDialog = lazy(async () => ({
   default: (await import('@/features/tasks/new-task/new-task-dialog')).NewTaskDialog,
 }))
 
-export const LazyNewProjectDialog = lazy(async () => ({
-  default: (await import('@/features/projects/new-project-dialog')).NewProjectDialog,
+export const LazyProjectDialog = lazy(async () => ({
+  default: (await import('@/features/projects/project-dialog')).ProjectDialog,
 }))
 
 export const LazyTaskDetail = lazy(async () => ({

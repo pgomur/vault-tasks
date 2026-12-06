@@ -1,8 +1,7 @@
-import { useSyncExternalStore } from 'react'
+import { createSignal, readStored, useSignal, writeStored } from '@/lib/stored-value'
 import { DEFAULT_HOME_SETTINGS, type HomeSettings, parseHomeSettings } from './home-settings'
 
 const STORAGE_KEY = 'vault-tasks:home-settings'
-const listeners = new Set<() => void>()
 
 function parseStored(raw: string | null): HomeSettings {
   try {
@@ -12,44 +11,22 @@ function parseStored(raw: string | null): HomeSettings {
   }
 }
 
-function readStored(): HomeSettings {
-  try {
-    return parseStored(localStorage.getItem(STORAGE_KEY))
-  } catch {
-    return DEFAULT_HOME_SETTINGS
-  }
-}
-
-let current: HomeSettings = readStored()
-
-function notify(): void {
-  for (const listener of listeners) {
-    listener()
-  }
-}
-
-function persist(settings: HomeSettings): boolean {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings))
-    return true
-  } catch {
-    return false
-  }
-}
+const settings = createSignal(parseStored(readStored(STORAGE_KEY)))
 
 function commit(next: unknown): void {
-  current = parseHomeSettings(next)
-  persist(current)
-  notify()
+  const parsed = parseHomeSettings(next)
+  writeStored(STORAGE_KEY, JSON.stringify(parsed))
+  settings.set(parsed)
 }
 
 export type FlagGroup = 'charts' | 'sections' | 'columns' | 'filters'
 
-export function updateHomeSettings(update: (settings: HomeSettings) => HomeSettings): void {
-  commit(update(current))
+export function updateHomeSettings(update: (current: HomeSettings) => HomeSettings): void {
+  commit(update(settings.get()))
 }
 
 export function setHomeFlag(group: FlagGroup, key: string, value: boolean): void {
+  const current = settings.get()
   commit({ ...current, [group]: { ...current[group], [key]: value } })
 }
 
@@ -57,26 +34,12 @@ export function resetHomeSettings(): void {
   commit(DEFAULT_HOME_SETTINGS)
 }
 
-function onStorage(event: StorageEvent): void {
+globalThis.addEventListener('storage', (event: StorageEvent) => {
   if (event.key === STORAGE_KEY) {
-    current = parseStored(event.newValue)
-    notify()
+    settings.set(parseStored(event.newValue))
   }
-}
-
-function subscribe(listener: () => void): () => void {
-  if (listeners.size === 0) {
-    window.addEventListener('storage', onStorage)
-  }
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-    if (listeners.size === 0) {
-      window.removeEventListener('storage', onStorage)
-    }
-  }
-}
+})
 
 export function useHomeSettings(): HomeSettings {
-  return useSyncExternalStore(subscribe, () => current)
+  return useSignal(settings)
 }

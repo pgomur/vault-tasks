@@ -7,6 +7,7 @@ import { AttachmentItem } from './attachment-item'
 import { useAttachments } from './use-attachments'
 import { useFileDrop } from './use-file-drop'
 import { type UploadProblem, useUpload } from './use-upload'
+import { noop } from '@/lib/noop'
 
 function ProblemMessage({ problem }: { problem: UploadProblem }): ReactElement | null {
   const m = useMessages()
@@ -19,8 +20,6 @@ function ProblemMessage({ problem }: { problem: UploadProblem }): ReactElement |
     </p>
   )
 }
-
-const IGNORE = (): void => undefined
 
 function AddFilesButton({ upload }: { upload: (files: File[]) => void }): ReactElement {
   const m = useMessages()
@@ -52,7 +51,7 @@ export function AttachmentsField({ taskId, readOnly = false }: { taskId: string;
   const section = useRef<HTMLElement>(null)
   const attachments = useAttachments(taskId) ?? []
   const [problem, upload] = useUpload(taskId)
-  const dragging = useFileDrop(section, readOnly ? IGNORE : upload) && !readOnly
+  const dragging = useFileDrop(section, readOnly ? noop : upload) && !readOnly
   return (
     <section
       ref={section}

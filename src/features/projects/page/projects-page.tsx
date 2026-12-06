@@ -1,8 +1,8 @@
 import { Plus } from 'lucide-react'
-import { type ReactElement, useCallback, useMemo, useState } from 'react'
+import { type ReactElement, Suspense, useCallback, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import type { Project } from '@/db/types'
-import { ProjectDialog } from '@/features/projects/project-dialog'
+import { LazyProjectDialog } from '@/features/tasks/lazy-dialogs'
 import { useProjects } from '@/features/tasks/store/use-data'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import { useMessages } from '@/i18n/locale'
@@ -40,7 +40,11 @@ export function ProjectsPage(): ReactElement {
       {archived.length === 0 ? null : (
         <ProjectList title={m.projects.archived} hint={m.projects.archivedHint} projects={archived} statsOf={statsOf} />
       )}
-      {creating ? <ProjectDialog open onOpenChange={setCreating} /> : null}
+      {creating ? (
+        <Suspense fallback={null}>
+          <LazyProjectDialog open onOpenChange={setCreating} />
+        </Suspense>
+      ) : null}
     </div>
   )
 }

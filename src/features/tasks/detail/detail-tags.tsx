@@ -1,10 +1,11 @@
 import { X } from 'lucide-react'
-import { type ChangeEvent, type KeyboardEvent, type ReactElement, useCallback, useState } from 'react'
+import { type ReactElement, useCallback } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { updateTask } from '@/db/tasks'
 import type { Task } from '@/db/types'
+import { useEnterDraft } from '@/hooks/use-enter-draft'
 import { useMessages } from '@/i18n/locale'
 import { normalizeTag } from '@/features/tasks/shared/tags'
 
@@ -31,24 +32,16 @@ function TagChip({ task, tag }: { task: Task; tag: string }): ReactElement {
 
 export function TagsField({ task }: { task: Task }): ReactElement {
   const m = useMessages()
-  const [draft, setDraft] = useState('')
-  const onChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
-    setDraft(event.target.value)
-  }, [])
-  const onKeyDown = useCallback(
-    (event: KeyboardEvent<HTMLInputElement>) => {
-      if (event.key !== 'Enter') {
-        return
-      }
-      event.preventDefault()
+  const addTag = useCallback(
+    (draft: string) => {
       const tag = normalizeTag(draft)
       if (tag !== '' && !task.tags.includes(tag)) {
         void updateTask(task.id, { tags: [...task.tags, tag] })
       }
-      setDraft('')
     },
-    [draft, task.id, task.tags],
+    [task.id, task.tags],
   )
+  const { draft, onChange, onKeyDown } = useEnterDraft(addTag)
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       {task.tags.map((tag) => (

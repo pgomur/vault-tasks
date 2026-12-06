@@ -1,31 +1,12 @@
-import { type RefObject, useEffect, useState } from 'react'
+import { type RefObject, useCallback } from 'react'
+import { ANY_POSITION, useDropTarget } from '@/hooks/use-drop-target'
 
 export function useFileDrop(target: RefObject<HTMLElement | null>, onFiles: (files: File[]) => void): boolean {
-  const [dragging, setDragging] = useState(false)
-  useEffect(() => {
-    const element = target.current
-    const over = (event: DragEvent): void => {
-      if (event.dataTransfer?.types.includes('Files') === true) {
-        event.preventDefault()
-        setDragging(true)
-      }
-    }
-    const leave = (): void => {
-      setDragging(false)
-    }
-    const drop = (event: DragEvent): void => {
-      event.preventDefault()
-      setDragging(false)
+  const drop = useCallback(
+    (event: DragEvent) => {
       onFiles([...(event.dataTransfer?.files ?? [])])
-    }
-    element?.addEventListener('dragover', over)
-    element?.addEventListener('dragleave', leave)
-    element?.addEventListener('drop', drop)
-    return () => {
-      element?.removeEventListener('dragover', over)
-      element?.removeEventListener('dragleave', leave)
-      element?.removeEventListener('drop', drop)
-    }
-  }, [target, onFiles])
-  return dragging
+    },
+    [onFiles],
+  )
+  return useDropTarget(target, 'Files', ANY_POSITION, drop) !== null
 }

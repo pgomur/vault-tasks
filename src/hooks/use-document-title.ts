@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-export const APP_NAME = 'Vault Task'
+const APP_NAME = 'Vault Task'
 
 export function documentTitle(page: string): string {
   const trimmed = page.trim()

@@ -3,7 +3,7 @@ import { moveProject } from '@/db/projects'
 import type { Project } from '@/db/types'
 import { type DropSide, PROJECT_DRAG_TYPE, useProjectDrop } from './use-project-drop'
 
-export interface RowDrag {
+interface RowDrag {
   row: RefObject<HTMLLIElement | null>
   over: DropSide | null
   onDragStart: (event: DragEvent<HTMLButtonElement>) => void

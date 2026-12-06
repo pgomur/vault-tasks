@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 
-export interface Confirm {
+interface Confirm {
   open: boolean
   ask: () => void
   setOpen: (open: boolean) => void

@@ -19,7 +19,7 @@ export function compareTasks(a: Task, b: Task): number {
 
 type Compare = (a: Task, b: Task) => number
 
-export function orderedIndex(ordered: readonly Task[], task: Task, compare: Compare = compareTasks): number {
+function orderedIndex(ordered: readonly Task[], task: Task, compare: Compare = compareTasks): number {
   let low = 0
   let high = ordered.length
   while (low < high) {

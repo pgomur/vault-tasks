@@ -6,7 +6,7 @@ import { useTaskSnapshot } from '@/features/tasks/store/task-store'
 import { useProjects } from '@/features/tasks/store/use-data'
 import { type View, type ViewModel, buildView } from './views'
 
-export interface TaskViewData {
+interface TaskViewData {
   byId: ReadonlyMap<string, Task> | undefined
   projects: Project[] | undefined
   today: string

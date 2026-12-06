@@ -7,7 +7,7 @@ export function startOfWeek(iso: string): string {
   return addDays(iso, -offset)
 }
 
-export function startOfMonth(iso: string): string {
+function startOfMonth(iso: string): string {
   return `${iso.slice(0, 7)}-01`
 }
 
@@ -60,7 +60,7 @@ export function dayLabel(iso: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(parseISODate(iso))
 }
 
-export const MONTHS_PER_YEAR = 12
+const MONTHS_PER_YEAR = 12
 
 export function monthNames(locale: string, style: 'short' | 'long'): string[] {
   const format = new Intl.DateTimeFormat(locale, { month: style })

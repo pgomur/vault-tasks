@@ -1,13 +1,12 @@
 import { type Dispatch, type SetStateAction, createContext, useCallback, useContext } from 'react'
+import { noop } from '@/lib/noop'
 
-export interface BarMenus {
+interface BarMenus {
   open: string | null
   setOpen: Dispatch<SetStateAction<string | null>>
 }
 
-const ignore = (): void => undefined
-
-export const BarMenusContext = createContext<BarMenus>({ open: null, setOpen: ignore })
+export const BarMenusContext = createContext<BarMenus>({ open: null, setOpen: noop })
 
 function nextOpen(current: string | null, id: string, open: boolean): string | null {
   if (open) {

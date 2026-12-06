@@ -18,7 +18,7 @@ export type View =
   | { kind: 'tag'; tag: string }
   | { kind: 'search'; query: string }
 
-export type ViewMessages = Pick<Messages, 'views' | 'dates' | 'status'>
+type ViewMessages = Pick<Messages, 'views' | 'dates' | 'status'>
 
 export interface TaskGroup {
   id: string

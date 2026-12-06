@@ -1,10 +1,12 @@
 import { CalendarIcon } from 'lucide-react'
-import { type ReactElement, Suspense, lazy, useCallback, useMemo, useState } from 'react'
+import { type ReactElement, useCallback, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useMessages } from '@/i18n/locale'
 import { formatDueLong, parseISODate, toISODate, todayISO } from '@/lib/dates'
 import { cn } from '@/lib/utils'
+import { ClearDateFooter } from './clear-date-footer'
+import { LazyDatePickerCalendar } from './lazy-calendars'
 
 interface DatePickerProps {
   id: string
@@ -12,13 +14,6 @@ interface DatePickerProps {
   onChange: (value: string | null) => void
   className?: string
 }
-
-const DatePickerCalendar = lazy(async () => {
-  const module = await import('./date-picker-calendar')
-  return { default: module.DatePickerCalendar }
-})
-
-const CALENDAR_FALLBACK = <div className="size-[280px]" />
 
 export function DatePicker({ id, value, onChange, className }: DatePickerProps): ReactElement {
   const m = useMessages()
@@ -49,16 +44,8 @@ export function DatePicker({ id, value, onChange, className }: DatePickerProps):
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start">
-        <Suspense fallback={CALENDAR_FALLBACK}>
-          <DatePickerCalendar selected={selected} localeTag={m.dates.locale} onSelect={onSelect} />
-        </Suspense>
-        {value === null ? null : (
-          <div className="border-t p-2">
-            <Button variant="ghost" size="sm" onClick={clear} className="w-full">
-              {m.detail.clearDate}
-            </Button>
-          </div>
-        )}
+        <LazyDatePickerCalendar selected={selected} localeTag={m.dates.locale} onSelect={onSelect} />
+        {value === null ? null : <ClearDateFooter onClear={clear}>{m.detail.clearDate}</ClearDateFooter>}
       </PopoverContent>
     </Popover>
   )

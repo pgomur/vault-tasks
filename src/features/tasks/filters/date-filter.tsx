@@ -1,19 +1,11 @@
-import { CalendarIcon } from 'lucide-react'
-import { type ReactElement, Suspense, lazy, useCallback, useMemo } from 'react'
+import { type ReactElement, useCallback, useMemo } from 'react'
 import type { DateRange } from 'react-day-picker'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { Separator } from '@/components/ui/separator'
+import { ClearDateFooter } from '@/components/date-picker/clear-date-footer'
+import { LazyDateRangeCalendar } from '@/components/date-picker/lazy-calendars'
+import { Popover, PopoverContent } from '@/components/ui/popover'
 import { useMessages } from '@/i18n/locale'
 import { formatShortDate, parseISODate, toISODate } from '@/lib/dates'
-
-const DateRangeCalendar = lazy(async () => {
-  const module = await import('@/components/date-picker/date-range-calendar')
-  return { default: module.DateRangeCalendar }
-})
-
-const CALENDAR_FALLBACK = <div className="size-[280px]" />
+import { DateTrigger } from './date-filter-trigger'
 
 interface DateFilterProps {
   from: string | null
@@ -28,26 +20,6 @@ function rangeLabel(from: string | null, to: string | null, locale: string): str
   }
   const start = formatShortDate(from, locale)
   return to === null || to === from ? start : `${start} – ${formatShortDate(to, locale)}`
-}
-
-function DateTrigger({ label }: { label: string | null }): ReactElement {
-  const m = useMessages()
-  return (
-    <PopoverTrigger asChild>
-      <Button variant="outline" size="sm" className="h-8 border-dashed">
-        <CalendarIcon aria-hidden="true" />
-        {m.filters.date}
-        {label === null ? null : (
-          <>
-            <Separator orientation="vertical" className="mx-0.5 data-[orientation=vertical]:h-4" />
-            <Badge variant="secondary" className="rounded-sm px-1 font-normal">
-              {label}
-            </Badge>
-          </>
-        )}
-      </Button>
-    </PopoverTrigger>
-  )
 }
 
 export function DateFilter({ from, to, today, onChange }: DateFilterProps): ReactElement {
@@ -72,21 +44,13 @@ export function DateFilter({ from, to, today, onChange }: DateFilterProps): Reac
     <Popover>
       <DateTrigger label={rangeLabel(from, to, m.dates.locale)} />
       <PopoverContent className="w-auto p-0" align="start">
-        <Suspense fallback={CALENDAR_FALLBACK}>
-          <DateRangeCalendar
-            selected={selected}
-            defaultMonth={defaultMonth}
-            localeTag={m.dates.locale}
-            onSelect={onSelect}
-          />
-        </Suspense>
-        {from === null ? null : (
-          <div className="border-t p-2">
-            <Button variant="ghost" size="sm" onClick={clear} className="w-full">
-              {m.detail.clearDate}
-            </Button>
-          </div>
-        )}
+        <LazyDateRangeCalendar
+          selected={selected}
+          defaultMonth={defaultMonth}
+          localeTag={m.dates.locale}
+          onSelect={onSelect}
+        />
+        {from === null ? null : <ClearDateFooter onClear={clear}>{m.detail.clearDate}</ClearDateFooter>}
       </PopoverContent>
     </Popover>
   )

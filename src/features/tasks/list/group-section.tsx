@@ -13,7 +13,7 @@ interface LayoutProps {
   gridStyle: CSSProperties
 }
 
-export interface GroupProps extends LayoutProps {
+interface GroupProps extends LayoutProps {
   group: TaskGroup
   projectsById: ReadonlyMap<string, Project>
   today: string

@@ -49,6 +49,23 @@ test('several tasks can be selected and changed at once', async ({ page, cspViol
   expect(await cspViolations()).toEqual([])
 })
 
+test('the bar sets and removes a date on every selected task', async ({ page }) => {
+  await page.goto('/#/all')
+  await addTask(page, 'Water the plants')
+  await addTask(page, 'Feed the cat')
+  await page.getByRole('checkbox', { name: 'Select all in To do' }).click()
+  const bar = page.getByRole('region', { name: 'Actions for the selected tasks' })
+  await bar.getByRole('button', { name: 'Date' }).click()
+  await page.getByRole('dialog').getByRole('button').filter({ hasText: /^15$/u }).first().click()
+  await expect(bar).toContainText('2 selected')
+  await page.getByRole('button', { name: /^Feed the cat/u }).click()
+  const due = page.getByRole('complementary', { name: 'Task details' }).getByLabel('Due date')
+  await expect(due).not.toHaveText('Pick a date')
+  await bar.getByRole('button', { name: 'Date' }).click()
+  await page.getByRole('button', { name: 'Remove date' }).click()
+  await expect(due).toHaveText('Pick a date')
+})
+
 test('home has no selection boxes and tasks complete from the status menu', async ({ page }) => {
   await page.goto('/')
   await addTask(page, 'Water the plants')

@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/sidebar'
 import type { Project } from '@/db/types'
 import { ProjectDot } from '@/features/projects/project-dot'
-import { LazyNewProjectDialog } from '@/features/tasks/lazy-dialogs'
+import { LazyProjectDialog } from '@/features/tasks/lazy-dialogs'
 import { useMessages } from '@/i18n/locale'
 import { GROUP_LABEL, NAV_ITEM } from './nav-styles'
 import { useCloseOnNavigate } from './use-close-on-navigate'
@@ -69,7 +69,7 @@ export function SidebarProjects({ projects }: SidebarProjectsProps): ReactElemen
       </SidebarGroupContent>
       {open ? (
         <Suspense fallback={null}>
-          <LazyNewProjectDialog open onOpenChange={setOpen} />
+          <LazyProjectDialog open onOpenChange={setOpen} />
         </Suspense>
       ) : null}
     </SidebarGroup>

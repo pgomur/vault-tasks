@@ -8,7 +8,7 @@ export function parsePriority(value: string): Priority | null {
   return PRIORITY_OPTIONS.find((priority) => String(priority) === value) ?? null
 }
 
-export interface PriorityNames {
+interface PriorityNames {
   high: string
   medium: string
   low: string

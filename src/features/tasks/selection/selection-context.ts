@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import { noop } from '@/lib/noop'
 
 export interface Selection {
   enabled: boolean
@@ -12,16 +13,14 @@ export interface Selection {
 
 const NOTHING: ReadonlySet<string> = new Set()
 
-const ignore = (): void => undefined
-
-export const DISABLED_SELECTION: Selection = {
+const DISABLED_SELECTION: Selection = {
   enabled: false,
   mode: false,
   selected: NOTHING,
-  setMode: ignore,
-  toggle: ignore,
-  setMany: ignore,
-  clear: ignore,
+  setMode: noop,
+  toggle: noop,
+  setMany: noop,
+  clear: noop,
 }
 
 export const SelectionContext = createContext<Selection>(DISABLED_SELECTION)

@@ -1,29 +1,13 @@
 import { useCallback, useState } from 'react'
+import { readStored, writeStored } from '@/lib/stored-value'
 
 const STORAGE_KEY = 'vault-tasks:sidebar'
 
-function readOpen(): boolean {
-  try {
-    return localStorage.getItem(STORAGE_KEY) !== 'collapsed'
-  } catch {
-    return true
-  }
-}
-
-function persist(open: boolean): boolean {
-  try {
-    localStorage.setItem(STORAGE_KEY, open ? 'expanded' : 'collapsed')
-    return true
-  } catch {
-    return false
-  }
-}
-
 export function useSidebarOpen(): [boolean, (open: boolean) => void] {
-  const [open, setOpen] = useState(readOpen)
+  const [open, setOpen] = useState(() => readStored(STORAGE_KEY) !== 'collapsed')
   const change = useCallback((next: boolean) => {
     setOpen(next)
-    persist(next)
+    writeStored(STORAGE_KEY, next ? 'expanded' : 'collapsed')
   }, [])
   return [open, change]
 }

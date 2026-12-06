@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { moveProject, setProjectArchived } from '@/db/projects'
 import type { Project } from '@/db/types'
 
-export interface Neighbors {
+interface Neighbors {
   previousId: string | null
   nextId: string | null
   afterNextId: string | null

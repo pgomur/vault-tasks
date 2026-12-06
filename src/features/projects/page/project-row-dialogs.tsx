@@ -1,6 +1,6 @@
-import type { ReactElement } from 'react'
+import { type ReactElement, Suspense } from 'react'
 import type { Project } from '@/db/types'
-import { ProjectDialog } from '@/features/projects/project-dialog'
+import { LazyProjectDialog } from '@/features/tasks/lazy-dialogs'
 import { DeleteProjectDialog } from './delete-project-dialog'
 import type { ProjectDialogs } from './use-project-actions'
 
@@ -13,7 +13,11 @@ interface ProjectRowDialogsProps {
 export function ProjectRowDialogs({ project, total, dialogs }: ProjectRowDialogsProps): ReactElement {
   return (
     <>
-      {dialogs.editing ? <ProjectDialog open onOpenChange={dialogs.setEditing} project={project} /> : null}
+      {dialogs.editing ? (
+        <Suspense fallback={null}>
+          <LazyProjectDialog open onOpenChange={dialogs.setEditing} project={project} />
+        </Suspense>
+      ) : null}
       {dialogs.removing ? (
         <DeleteProjectDialog project={project} total={total} open onOpenChange={dialogs.setRemoving} />
       ) : null}

@@ -2,12 +2,12 @@ import { type ReactElement, useCallback } from 'react'
 import { type UseFormReturn, useController } from 'react-hook-form'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { TASK_TYPES, type Project } from '@/db/types'
-import { ProjectDot } from '@/features/projects/project-dot'
+import type { Project } from '@/db/types'
 import { useMessages } from '@/i18n/locale'
 import type { NewTaskValues } from './new-task-schema'
 import { NO_PROJECT } from '@/features/tasks/shared/priority'
-import { TypeIcon } from '@/features/tasks/shared/type-icon'
+import { TypeOptions } from '@/features/tasks/shared/type-options'
+import { ProjectOptions } from '@/features/tasks/shared/project-options'
 
 type Form = UseFormReturn<NewTaskValues>
 
@@ -21,14 +21,7 @@ export function TypeSelect({ form }: { form: Form }): ReactElement {
         <SelectTrigger id="new-task-type" className="w-full" onBlur={field.onBlur}>
           <SelectValue />
         </SelectTrigger>
-        <SelectContent>
-          {TASK_TYPES.map((type) => (
-            <SelectItem key={type} value={type}>
-              <TypeIcon type={type} decorative />
-              {m.types[type]}
-            </SelectItem>
-          ))}
-        </SelectContent>
+        <TypeOptions />
       </Select>
     </Field>
   )
@@ -51,17 +44,7 @@ export function ProjectSelect({ form, projects }: { form: Form; projects: Projec
         <SelectTrigger id="new-task-project" className="w-full" onBlur={field.onBlur}>
           <SelectValue />
         </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={NO_PROJECT}>{m.detail.noProject}</SelectItem>
-          {projects
-            .filter((project) => project.archivedAt === null || project.id === field.value)
-            .map((project) => (
-              <SelectItem key={project.id} value={project.id}>
-                <ProjectDot color={project.color} />
-                {project.name}
-              </SelectItem>
-            ))}
-        </SelectContent>
+        <ProjectOptions projects={projects} currentId={field.value === '' ? null : field.value} />
       </Select>
     </Field>
   )

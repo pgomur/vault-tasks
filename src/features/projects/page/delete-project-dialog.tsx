@@ -1,18 +1,9 @@
 import { type ReactElement, useCallback, useState } from 'react'
-import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { type ProjectTasksFate, deleteProject } from '@/db/project-delete'
 import type { Project } from '@/db/types'
+import { ConfirmDialog } from '@/features/tasks/trash/confirm-dialog'
 import { useMessages } from '@/i18n/locale'
 
 interface DeleteProjectDialogProps {
@@ -67,22 +58,15 @@ export function DeleteProjectDialog({ project, total, open, onOpenChange }: Dele
     void deleteProject(project.id, fate)
   }, [onOpenChange, project.id, fate])
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent showCloseButton={false} className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{m.projects.removeTitle(project.name)}</DialogTitle>
-          <DialogDescription>{m.projects.removeBody(total)}</DialogDescription>
-        </DialogHeader>
-        {total === 0 ? null : <TaskFateChoice total={total} fate={fate} onChange={choose} />}
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button variant="outline">{m.trash.cancel}</Button>
-          </DialogClose>
-          <Button variant="destructive" onClick={confirm}>
-            {m.projects.confirmRemove}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      open={open}
+      title={m.projects.removeTitle(project.name)}
+      body={m.projects.removeBody(total)}
+      action={m.projects.confirmRemove}
+      onOpenChange={onOpenChange}
+      onConfirm={confirm}
+    >
+      {total === 0 ? null : <TaskFateChoice total={total} fate={fate} onChange={choose} />}
+    </ConfirmDialog>
   )
 }

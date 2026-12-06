@@ -12,7 +12,7 @@ function sharedLength(a: string, b: string): number {
   return length
 }
 
-export function lowerBound(sorted: readonly string[], value: string): number {
+function lowerBound(sorted: readonly string[], value: string): number {
   let low = 0
   let high = sorted.length
   while (low < high) {
@@ -47,11 +47,6 @@ export function keyFromSorted(sortedHex: readonly string[], id: string): string 
 
 export function taskKey(id: string): string {
   return `VT-${toHex(id).slice(0, KEY_PREFIX_LENGTH)}`
-}
-
-export function taskKeys(ids: readonly string[]): Map<string, string> {
-  const sorted = ids.map((id) => toHex(id)).toSorted()
-  return new Map(ids.map((id) => [id, keyFromSorted(sorted, id)]))
 }
 
 export function parseKeyQuery(query: string): string | null {

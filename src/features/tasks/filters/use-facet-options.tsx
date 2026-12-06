@@ -11,7 +11,7 @@ import type { StatusFacet } from './task-filter'
 
 const PRIORITY_ORDER: readonly Priority[] = [1, 2, 3, 0]
 
-export interface FacetOptions {
+interface FacetOptions {
   statuses: Array<FacetOption<StatusFacet>>
   priorities: Array<FacetOption<Priority>>
   types: Array<FacetOption<TaskType>>

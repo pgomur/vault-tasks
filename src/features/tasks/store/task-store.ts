@@ -89,7 +89,7 @@ function replace(task: Task): boolean {
   return previous === undefined
 }
 
-export function applyTaskChanges(changed: readonly Task[]): void {
+function applyTaskChanges(changed: readonly Task[]): void {
   let added = false
   for (const task of changed) {
     added = replace(task) || added

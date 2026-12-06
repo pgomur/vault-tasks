@@ -2,7 +2,7 @@ import { type MouseEvent, useCallback, useMemo } from 'react'
 import { useTaskKey } from '@/features/tasks/keys/task-keys-context'
 import { openTaskInNewTab } from './task-link'
 
-export interface TaskOpener {
+interface TaskOpener {
   onClick: (event: MouseEvent) => void
   onAuxClick: (event: MouseEvent) => void
 }

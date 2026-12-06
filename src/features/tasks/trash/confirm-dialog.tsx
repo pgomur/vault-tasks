@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -18,6 +18,7 @@ interface ConfirmDialogProps {
   action: string
   onOpenChange: (open: boolean) => void
   onConfirm: () => void
+  children?: ReactNode
 }
 
 export function ConfirmDialog({
@@ -27,6 +28,7 @@ export function ConfirmDialog({
   action,
   onOpenChange,
   onConfirm,
+  children,
 }: ConfirmDialogProps): ReactElement {
   const m = useMessages()
   return (
@@ -36,6 +38,7 @@ export function ConfirmDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{body}</DialogDescription>
         </DialogHeader>
+        {children}
         <DialogFooter>
           <DialogClose asChild>
             <Button variant="outline">{m.trash.cancel}</Button>

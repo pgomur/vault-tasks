@@ -5,7 +5,7 @@ import { matchesSearch, normalizeSearch } from '@/features/tasks/shared/search'
 
 export type StatusFacet = TaskStatus | 'trashed'
 
-export function statusFacet(task: Task): StatusFacet {
+function statusFacet(task: Task): StatusFacet {
   return task.trashedAt === null ? task.status : 'trashed'
 }
 

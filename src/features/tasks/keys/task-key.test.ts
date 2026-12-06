@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { idMatchesKey, parseKeyQuery, taskKey, taskKeys } from './task-key'
+import { idMatchesKey, keyFromSorted, parseKeyQuery, taskKey, toHex } from './task-key'
+
+function keysOf(ids: readonly string[]): string[] {
+  const sorted = ids.map((id) => toHex(id)).toSorted()
+  return ids.map((id) => keyFromSorted(sorted, id))
+}
 
 describe('task key', () => {
   it('uses the first six characters of the id in upper case', () => {
@@ -7,17 +12,17 @@ describe('task key', () => {
   })
 
   it('only lengthens keys that share a prefix, like git short hashes', () => {
-    const keys = taskKeys([
+    const keys = keysOf([
       '3f9a2c4d-0000-4000-8000-000000000001',
       '3f9a2cbd-0000-4000-8000-000000000002',
       'aa0000aa-0000-4000-8000-000000000003',
     ])
-    expect([...keys.values()]).toEqual(['VT-3F9A2C4', 'VT-3F9A2CB', 'VT-AA0000'])
+    expect(keys).toEqual(['VT-3F9A2C4', 'VT-3F9A2CB', 'VT-AA0000'])
   })
 
   it('crosses the UUID hyphen when needed', () => {
-    const keys = taskKeys(['3f9a2c4d-1000-4000-8000-000000000001', '3f9a2c4d-2000-4000-8000-000000000002'])
-    expect([...keys.values()]).toEqual(['VT-3F9A2C4D1', 'VT-3F9A2C4D2'])
+    const keys = keysOf(['3f9a2c4d-1000-4000-8000-000000000001', '3f9a2c4d-2000-4000-8000-000000000002'])
+    expect(keys).toEqual(['VT-3F9A2C4D1', 'VT-3F9A2C4D2'])
   })
 })
 
@@ -25,7 +30,7 @@ describe('key uniqueness', () => {
   it('never repeats a key, even with hundreds of forced prefix collisions', () => {
     const ids = Array.from({ length: 5000 }, () => crypto.randomUUID())
     const forced = ids.slice(0, 500).map((id) => `3f9a2c${id.slice(6)}`)
-    const keys = [...taskKeys([...ids, ...forced]).values()]
+    const keys = keysOf([...ids, ...forced])
     expect(new Set(keys).size).toBe(keys.length)
     expect(keys.every((key) => key.length >= 9)).toBe(true)
   })

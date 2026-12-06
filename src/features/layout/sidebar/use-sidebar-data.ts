@@ -7,7 +7,7 @@ import { useProjects } from '@/features/tasks/store/use-data'
 const NO_PROJECTS: Project[] = []
 const EMPTY = emptyAggregates()
 
-export interface SidebarData {
+interface SidebarData {
   projects: Project[]
   counts: SidebarCounts
 }
