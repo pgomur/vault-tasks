@@ -27,7 +27,7 @@ export function SidebarTags({ tags }: { tags: TagCount[] }): ReactElement | null
     return null
   }
   return (
-    <SidebarGroup>
+    <SidebarGroup className="group-data-[collapsible=icon]:hidden">
       <SidebarGroupLabel asChild className={GROUP_LABEL}>
         <h2>{m.nav.tags}</h2>
       </SidebarGroupLabel>

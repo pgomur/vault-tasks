@@ -35,7 +35,12 @@ function NavItem({ entry, onNavigate }: { entry: NavEntry; onNavigate: () => voi
   const Icon = entry.icon
   return (
     <SidebarMenuItem>
-      <SidebarMenuButton asChild isActive={matchRoute({ to: entry.to }) !== false} className={NAV_ITEM}>
+      <SidebarMenuButton
+        asChild
+        isActive={matchRoute({ to: entry.to }) !== false}
+        tooltip={entry.label(m)}
+        className={NAV_ITEM}
+      >
         <Link to={entry.to} onClick={onNavigate}>
           <Icon aria-hidden="true" />
           {entry.label(m)}

@@ -18,7 +18,7 @@ export function BackupCard(): ReactElement {
     <Link
       to="/backups"
       onClick={onNavigate}
-      className="bg-card hover:bg-accent focus-visible:ring-ring/50 flex items-start gap-2.5 rounded-xl border px-3 py-3 outline-none focus-visible:ring-[3px]"
+      className="bg-card hover:bg-accent group-data-[collapsible=icon]:hidden focus-visible:ring-ring/50 flex items-start gap-2.5 rounded-xl border px-3 py-3 outline-none focus-visible:ring-[3px]"
     >
       <Lock className="text-muted-foreground mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <span className="flex flex-col">
