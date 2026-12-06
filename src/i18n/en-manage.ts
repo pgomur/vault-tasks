@@ -82,3 +82,13 @@ export const selectionEn = {
   stop: 'Cancel',
   subtaskProject: 'Subtasks keep the project of their parent.',
 }
+
+export const storageEn = {
+  title: 'Data in this browser',
+  hint: 'Everything is stored only in this browser.',
+  storageUsed: 'Space used',
+  storageOf: (used: string, quota: string): string => `${used} of ${quota}`,
+  storageUnknown: 'Not available in this browser',
+  quotaNote:
+    'Includes the app itself, saved for offline use, and your data. The total is reported by the browser and may not be real: Chrome always shows what is used plus 10 GB.',
+}

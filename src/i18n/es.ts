@@ -1,5 +1,5 @@
 import type { Messages } from './en'
-import { projectsEs, selectionEs, trashEs } from './es-manage'
+import { projectsEs, selectionEs, storageEs, trashEs } from './es-manage'
 
 function count(value: number, one: string, other: string): string {
   return `${value} ${value === 1 ? one : other}`
@@ -60,8 +60,9 @@ export const es: Messages = {
     settings: 'Ajustes',
     openMenu: 'Abrir menú',
     menu: 'Menú',
-    mainNavigation: 'Navegación principal',
-    backups: 'Copias',
+    github: 'GitHub',
+    collapse: 'Plegar menú',
+    expand: 'Desplegar menú',
   },
   theme: {
     light: 'Claro',
@@ -93,29 +94,24 @@ export const es: Messages = {
   },
   home: {
     activity: 'Actividad',
-    completedByDay: 'Completadas por día',
-    lastDays: (days) => `Últimos ${days} días`,
+    flow: 'Flujo de tareas',
+    flowDescription: (days) => `Acumulado de los últimos ${days} días`,
+    created: 'Creadas',
     completed: 'Completadas',
-    byProject: 'Por proyecto',
-    pendingTasks: 'Tareas pendientes',
-    noProject: 'Sin proyecto',
-    noPending: 'No hay tareas pendientes.',
+    statusTitle: 'Trabajo por estado',
+    totalDescription: (total) => (total === 1 ? '1 pendiente' : `${total} pendientes`),
+    tasks: 'Tareas',
   },
   customize: {
     open: 'Personalizar inicio',
     title: 'Personalizar inicio',
     description: 'Los cambios se guardan en este navegador.',
-    completedHint: 'Barras con las tareas completadas cada día.',
-    projectHint: 'Tareas pendientes de cada proyecto.',
+    flowHint: 'Creadas y completadas acumuladas. Si la línea de creadas se aleja, el pendiente crece.',
+    statusHint: 'Tareas pendientes en cada estado, para ver dónde se acumula el trabajo.',
     table: 'Tabla de tareas',
     tableHint: 'Secciones, columnas y filtros que se ven en Inicio.',
     period: 'Periodo',
     days: (days) => `${days} días`,
-    projects: 'Proyectos a mostrar',
-    projectsHint:
-      'Solo aparecen los que tienen tareas pendientes. Los que marques salen siempre; los huecos libres se llenan con los que tienen más.',
-    noBusyProjects: 'No hay proyectos con tareas pendientes.',
-    projectLimit: 'Número de proyectos',
     sections: 'Secciones',
     columns: 'Columnas',
     filters: 'Filtros',
@@ -216,6 +212,7 @@ export const es: Messages = {
   },
   trash: trashEs,
   selection: selectionEs,
+  storage: storageEs,
   taskPage: {
     back: 'Volver',
     openFull: 'Abrir en pantalla completa',
@@ -252,9 +249,6 @@ export const es: Messages = {
     importBody: 'Recupera una copia .vtsk en este navegador.',
     soon: 'Próximamente',
     settingsTitle: 'Ajustes',
-    persistentStorage: 'Almacenamiento persistente',
-    persistedYes: 'Sí',
-    persistedNo: 'No. Instala la app para proteger tus datos.',
     device: 'Dispositivo',
     theme: 'Tema',
     language: 'Idioma',

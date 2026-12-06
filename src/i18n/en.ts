@@ -1,7 +1,7 @@
 import type { ColorName } from '@/db/projects'
 import type { TaskStatus, TaskType } from '@/db/types'
 import type { DateLabels } from '@/lib/dates'
-import { projectsEn, selectionEn, trashEn } from './en-manage'
+import { projectsEn, selectionEn, storageEn, trashEn } from './en-manage'
 
 function count(value: number, one: string, other: string): string {
   return `${value} ${value === 1 ? one : other}`
@@ -70,8 +70,9 @@ export const en = {
     settings: 'Settings',
     openMenu: 'Open menu',
     menu: 'Menu',
-    mainNavigation: 'Main navigation',
-    backups: 'Backups',
+    github: 'GitHub',
+    collapse: 'Collapse menu',
+    expand: 'Expand menu',
   },
   theme: {
     light: 'Light',
@@ -103,29 +104,24 @@ export const en = {
   },
   home: {
     activity: 'Activity',
-    completedByDay: 'Completed per day',
-    lastDays: (days: number): string => `Last ${days} days`,
+    flow: 'Task flow',
+    flowDescription: (days: number): string => `Running total, last ${days} days`,
+    created: 'Created',
     completed: 'Completed',
-    byProject: 'By project',
-    pendingTasks: 'Pending tasks',
-    noProject: 'No project',
-    noPending: 'No pending tasks.',
+    statusTitle: 'Work by status',
+    totalDescription: (total: number): string => `${total} pending`,
+    tasks: 'Tasks',
   },
   customize: {
     open: 'Customize home',
     title: 'Customize home',
     description: 'Changes are saved in this browser.',
-    completedHint: 'Bars with the tasks completed each day.',
-    projectHint: 'Pending tasks of each project.',
+    flowHint: 'Running totals of created and completed tasks. A widening gap means pending work grows.',
+    statusHint: 'Pending tasks in each status, to see where work piles up.',
     table: 'Task table',
     tableHint: 'Sections, columns and filters shown on Home.',
     period: 'Period',
     days: (days: number): string => `${days} days`,
-    projects: 'Projects to show',
-    projectsHint:
-      'Only projects with pending tasks are listed. The ones you tick always show; free rows go to the busiest of the rest.',
-    noBusyProjects: 'No projects have pending tasks.',
-    projectLimit: 'Number of projects',
     sections: 'Sections',
     columns: 'Columns',
     filters: 'Filters',
@@ -226,6 +222,7 @@ export const en = {
   },
   trash: trashEn,
   selection: selectionEn,
+  storage: storageEn,
   taskPage: {
     back: 'Back',
     openFull: 'Open full screen',
@@ -261,9 +258,6 @@ export const en = {
     importBody: 'Restore a .vtsk backup into this browser.',
     soon: 'Coming soon',
     settingsTitle: 'Settings',
-    persistentStorage: 'Persistent storage',
-    persistedYes: 'Yes',
-    persistedNo: 'No. Install the app to protect your data.',
     device: 'Device',
     theme: 'Theme',
     language: 'Language',

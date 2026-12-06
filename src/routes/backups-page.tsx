@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { useMessages } from '@/i18n/locale'
+import { BrowserData } from './browser-data'
 import { PageShell } from './page-shell'
 
 interface BackupActionProps {
@@ -47,6 +48,7 @@ export function BackupsPage(): ReactElement {
         <BackupAction icon={EXPORT_ICON} title={m.pages.exportTitle} body={m.pages.exportBody} />
         <BackupAction icon={IMPORT_ICON} title={m.pages.importTitle} body={m.pages.importBody} />
       </section>
+      <BrowserData />
     </PageShell>
   )
 }

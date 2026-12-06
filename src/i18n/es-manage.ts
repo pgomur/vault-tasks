@@ -87,3 +87,13 @@ export const selectionEs: Messages['selection'] = {
   stop: 'Cancelar',
   subtaskProject: 'Las subtareas mantienen el proyecto de su tarea madre.',
 }
+
+export const storageEs: Messages['storage'] = {
+  title: 'Datos de este navegador',
+  hint: 'Todo se guarda solo en este navegador.',
+  storageUsed: 'Espacio usado',
+  storageOf: (used: string, quota: string): string => `${used} de ${quota}`,
+  storageUnknown: 'No disponible en este navegador',
+  quotaNote:
+    'Incluye la propia app, guardada para funcionar sin conexión, y tus datos. El total lo indica el navegador y puede no ser real: Chrome muestra siempre lo usado más 10 GB.',
+}

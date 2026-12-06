@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { useIsMobile } from '@/hooks/use-mobile'
 
 export type ViewMode = 'list' | 'board'
 
@@ -45,4 +46,9 @@ function subscribe(listener: () => void): () => void {
 
 export function useViewMode(): ViewMode {
   return useSyncExternalStore(subscribe, () => current)
+}
+
+export function useShownViewMode(): ViewMode {
+  const mode = useViewMode()
+  return useIsMobile() ? 'list' : mode
 }
