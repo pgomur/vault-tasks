@@ -115,7 +115,7 @@ export function TaskBoard({ tasks, projects, today, selectedId, onSelect }: Task
   const projectsById = useMemo(() => new Map(projects.map((p) => [p.id, p])), [projects])
   const byStatus = useMemo(() => groupByStatus(tasks), [tasks])
   return (
-    <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 items-start gap-2.5 overflow-x-auto px-4 lg:mx-0 lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[repeat(4,minmax(200px,1fr))] lg:grid-rows-[minmax(0,1fr)] lg:gap-3 lg:px-0">
+    <div className="-mx-4 flex flex-1 snap-x snap-mandatory scroll-px-4 gap-2.5 overflow-x-auto px-4 lg:mx-0 lg:grid lg:min-h-0 lg:grid-cols-[repeat(4,minmax(200px,1fr))] lg:grid-rows-[minmax(0,1fr)] lg:gap-3 lg:px-0">
       {TASK_STATUSES.map((status) => (
         <BoardColumn
           key={status}

@@ -23,7 +23,7 @@ export function ProjectsPage(): ReactElement {
   const active = useMemo(() => projects.filter((project) => project.archivedAt === null), [projects])
   const archived = useMemo(() => projects.filter((project) => project.archivedAt !== null), [projects])
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 pt-2 pb-32 lg:px-10 lg:py-8">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 pt-2 pb-28 lg:px-10 lg:py-8">
       <header className="flex items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold tracking-tight lg:text-[26px]">{m.projects.title}</h1>
         <Button onClick={create}>
