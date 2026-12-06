@@ -1,50 +1,36 @@
-import { ChartBar, ChartColumn } from 'lucide-react'
+import { ChartArea, ChartColumn } from 'lucide-react'
 import { type ReactElement, type ReactNode, useCallback } from 'react'
-import type { Project } from '@/db/types'
 import { useHomeSettings } from '@/features/tasks/home/home-settings-store'
 import { useMessages } from '@/i18n/locale'
-import { LimitOption, PeriodOption } from './chart-options'
+import { PeriodOption } from './chart-options'
 import { ChartToggle } from './chart-toggle'
-import { ProjectPicker } from './project-picker'
 import { SettingsBlock } from './settings-block'
 
-const COMPLETED_ICON = <ChartColumn aria-hidden="true" />
-const PROJECT_ICON = <ChartBar aria-hidden="true" />
+const FLOW_ICON = <ChartArea aria-hidden="true" />
+const STATUS_ICON = <ChartColumn aria-hidden="true" />
 
-export function CompletedChartBlock(): ReactElement {
+export function FlowChartBlock(): ReactElement {
   const m = useMessages()
   const { charts, completedDays } = useHomeSettings()
   const action = useCallback(
-    (labelId: string): ReactNode => <ChartToggle chart="completed" checked={charts.completed} labelId={labelId} />,
-    [charts.completed],
+    (labelId: string): ReactNode => <ChartToggle chart="flow" checked={charts.flow} labelId={labelId} />,
+    [charts.flow],
   )
   return (
-    <SettingsBlock
-      icon={COMPLETED_ICON}
-      title={m.home.completedByDay}
-      description={m.customize.completedHint}
-      action={action}
-    >
-      {charts.completed ? <PeriodOption value={completedDays} /> : null}
+    <SettingsBlock icon={FLOW_ICON} title={m.home.flow} description={m.customize.flowHint} action={action}>
+      {charts.flow ? <PeriodOption value={completedDays} /> : null}
     </SettingsBlock>
   )
 }
 
-export function ProjectChartBlock({ projects }: { projects: readonly Project[] }): ReactElement {
+export function StatusChartBlock(): ReactElement {
   const m = useMessages()
-  const { charts, projectLimit, projectIds } = useHomeSettings()
+  const { charts } = useHomeSettings()
   const action = useCallback(
-    (labelId: string): ReactNode => <ChartToggle chart="projects" checked={charts.projects} labelId={labelId} />,
-    [charts.projects],
+    (labelId: string): ReactNode => <ChartToggle chart="status" checked={charts.status} labelId={labelId} />,
+    [charts.status],
   )
   return (
-    <SettingsBlock icon={PROJECT_ICON} title={m.home.byProject} description={m.customize.projectHint} action={action}>
-      {charts.projects ? (
-        <>
-          <LimitOption value={projectLimit} />
-          <ProjectPicker projects={projects} selected={projectIds} />
-        </>
-      ) : null}
-    </SettingsBlock>
+    <SettingsBlock icon={STATUS_ICON} title={m.home.statusTitle} description={m.customize.statusHint} action={action} />
   )
 }

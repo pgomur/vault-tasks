@@ -5,7 +5,7 @@ interface SettingsBlockProps {
   title: string
   description: string
   action?: (labelId: string) => ReactNode
-  children: ReactNode
+  children?: ReactNode
 }
 
 export function SettingsBlock({ icon, title, description, action, children }: SettingsBlockProps): ReactElement {

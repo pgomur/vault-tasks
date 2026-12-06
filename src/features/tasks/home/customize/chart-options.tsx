@@ -1,12 +1,9 @@
 import { type ReactElement, useCallback, useId } from 'react'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { MAX_ROWS } from '@/features/tasks/home/activity'
 import { ACTIVITY_PERIODS, type ActivityPeriod } from '@/features/tasks/home/home-settings'
 import { updateHomeSettings } from '@/features/tasks/home/home-settings-store'
 import { useMessages } from '@/i18n/locale'
-
-const LIMITS = Array.from({ length: MAX_ROWS }, (_, index) => index + 1)
 
 interface SegmentedOptionProps<T extends number> {
   label: string
@@ -58,10 +55,6 @@ function setPeriod(completedDays: ActivityPeriod): void {
   updateHomeSettings((settings) => ({ ...settings, completedDays }))
 }
 
-function setLimit(projectLimit: number): void {
-  updateHomeSettings((settings) => ({ ...settings, projectLimit }))
-}
-
 export function PeriodOption({ value }: { value: ActivityPeriod }): ReactElement {
   const m = useMessages()
   return (
@@ -71,19 +64,6 @@ export function PeriodOption({ value }: { value: ActivityPeriod }): ReactElement
       value={value}
       format={m.customize.days}
       onChange={setPeriod}
-    />
-  )
-}
-
-export function LimitOption({ value }: { value: number }): ReactElement {
-  const m = useMessages()
-  return (
-    <SegmentedOption
-      label={m.customize.projectLimit}
-      options={LIMITS}
-      value={value}
-      format={String}
-      onChange={setLimit}
     />
   )
 }
