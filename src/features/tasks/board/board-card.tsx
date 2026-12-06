@@ -1,4 +1,4 @@
-import { type DragEvent, type ReactElement, memo, useCallback } from 'react'
+import { type ReactElement, memo } from 'react'
 import { Item } from '@/components/ui/item'
 import type { Project, Task } from '@/db/types'
 import { cn } from '@/lib/utils'
@@ -6,8 +6,7 @@ import { PriorityFlag } from '@/features/tasks/shared/priority-flag'
 import { TaskKeyLabel } from '@/features/tasks/keys/task-key-label'
 import { CardFooter } from './board-card-footer'
 import { useTaskOpener } from '@/features/tasks/page/use-task-opener'
-
-export const DRAG_TYPE = 'application/x-vault-task'
+import { useTaskDrag } from '@/features/tasks/shared/task-drag'
 
 interface BoardCardProps {
   task: Task
@@ -28,13 +27,7 @@ function CardHeader({ task }: { task: Task }): ReactElement {
 
 function BoardCardView({ task, project, today, selected, onSelect }: BoardCardProps): ReactElement {
   const opener = useTaskOpener(task.id, onSelect)
-  const onDragStart = useCallback(
-    (event: DragEvent<HTMLButtonElement>) => {
-      event.dataTransfer.setData(DRAG_TYPE, task.id)
-      event.dataTransfer.effectAllowed = 'move'
-    },
-    [task.id],
-  )
+  const onDragStart = useTaskDrag(task.id)
   return (
     <Item
       asChild

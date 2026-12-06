@@ -1,7 +1,7 @@
 import { type ReactElement, useEffect, useMemo, useState } from 'react'
 import { Field, FieldTitle } from '@/components/ui/field'
 import { Skeleton } from '@/components/ui/skeleton'
-import { formatBytes } from '@/features/tasks/detail/attachments/attachment-utils'
+import { formatBytes } from '@/lib/format-bytes'
 import { useMessages } from '@/i18n/locale'
 
 interface Estimate {

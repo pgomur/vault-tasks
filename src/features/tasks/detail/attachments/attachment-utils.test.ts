@@ -1,14 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { canOpen, formatBytes, isImage } from './attachment-utils'
+import { canOpen, isImage } from './attachment-utils'
 
 describe('attachment helpers', () => {
-  it('formats sizes with the right unit', () => {
-    expect(formatBytes(512, 'en-US')).toBe('512 B')
-    expect(formatBytes(1536, 'en-US')).toBe('1.5 KB')
-    expect(formatBytes(25 * 1024 * 1024, 'es-ES')).toBe('25 MB')
-    expect(formatBytes(1_288_490_189, 'es-ES')).toBe('1,2 GB')
-  })
-
   it('only previews raster images', () => {
     expect(isImage('image/png')).toBe(true)
     expect(isImage('image/svg+xml')).toBe(false)

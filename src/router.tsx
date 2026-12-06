@@ -1,5 +1,5 @@
 import { createHashHistory, createRootRoute, createRoute, createRouter, redirect } from '@tanstack/react-router'
-import { BackupsPage } from '@/routes/backups-page'
+import { BackupsPage } from '@/routes/backups/backups-page'
 import { RootLayout } from '@/routes/root-layout'
 import { SettingsPage } from '@/routes/settings/settings-page'
 import { ProjectsPage } from '@/features/projects/page/projects-page'

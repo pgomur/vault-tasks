@@ -36,7 +36,7 @@ function toUTC(iso: string): number {
   return Date.UTC(year ?? 1970, (month ?? 1) - 1, day ?? 1)
 }
 
-function capitalize(text: string): string {
+export function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
 

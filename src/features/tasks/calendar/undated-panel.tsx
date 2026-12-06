@@ -4,7 +4,7 @@ import type { Project, Task } from '@/db/types'
 import { useMessages } from '@/i18n/locale'
 import { cn } from '@/lib/utils'
 import { CardList } from './calendar-cards'
-import { useTaskDrop } from './use-task-drop'
+import { useTaskDrop } from '@/features/tasks/shared/task-drag'
 
 function clearDate(id: string): void {
   void updateTask(id, { dueDate: null })

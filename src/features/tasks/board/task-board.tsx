@@ -1,11 +1,12 @@
-import { type DragEvent, type ReactElement, useCallback, useMemo, useState } from 'react'
+import { type ReactElement, type RefObject, useCallback, useMemo, useRef } from 'react'
 import { Card } from '@/components/ui/card'
 import { setTaskStatus } from '@/db/tasks'
 import { TASK_STATUSES, type Project, type Task, type TaskStatus } from '@/db/types'
 import { useMessages } from '@/i18n/locale'
 import { cn } from '@/lib/utils'
-import { BoardCard, DRAG_TYPE } from './board-card'
+import { BoardCard } from './board-card'
 import { VirtualScrollList } from '@/components/virtual-list/virtual-scroll-list'
+import { useTaskDrop } from '@/features/tasks/shared/task-drag'
 import { STATUS_DOT_CLASS } from '@/features/tasks/shared/task-meta'
 
 interface TaskBoardProps {
@@ -22,39 +23,20 @@ interface ColumnProps extends Omit<TaskBoardProps, 'tasks' | 'projects'> {
   projectsById: Map<string, Project>
 }
 
-function useDropTarget(status: TaskStatus): {
-  over: boolean
-  onDragOver: (event: DragEvent<HTMLElement>) => void
-  onDragLeave: () => void
-  onDrop: (event: DragEvent<HTMLElement>) => void
-} {
-  const [over, setOver] = useState(false)
-  const onDragOver = useCallback((event: DragEvent<HTMLElement>) => {
-    if (event.dataTransfer.types.includes(DRAG_TYPE)) {
-      event.preventDefault()
-      setOver(true)
-    }
-  }, [])
-  const onDragLeave = useCallback(() => {
-    setOver(false)
-  }, [])
-  const onDrop = useCallback(
-    (event: DragEvent<HTMLElement>) => {
-      event.preventDefault()
-      setOver(false)
-      const id = event.dataTransfer.getData(DRAG_TYPE)
-      if (id !== '') {
-        void setTaskStatus(id, status)
-      }
+function useStatusDrop(status: TaskStatus): { ref: RefObject<HTMLDivElement | null>; over: boolean } {
+  const ref = useRef<HTMLDivElement>(null)
+  const drop = useCallback(
+    (id: string) => {
+      void setTaskStatus(id, status)
     },
     [status],
   )
-  return { over, onDragOver, onDragLeave, onDrop }
+  return { ref, over: useTaskDrop(ref, drop) }
 }
 
 function BoardColumn({ status, tasks, projectsById, today, selectedId, onSelect }: ColumnProps): ReactElement {
   const m = useMessages()
-  const { over, onDragOver, onDragLeave, onDrop } = useDropTarget(status)
+  const { ref, over } = useStatusDrop(status)
   const renderItem = useCallback(
     (task: Task) => (
       <div className="pb-2">
@@ -71,9 +53,7 @@ function BoardColumn({ status, tasks, projectsById, today, selectedId, onSelect 
   )
   return (
     <Card
-      onDragOver={onDragOver}
-      onDragLeave={onDragLeave}
-      onDrop={onDrop}
+      ref={ref}
       className={cn(
         'bg-sidebar w-[300px] shrink-0 snap-start gap-1 rounded-[14px] p-2.5 shadow-none lg:max-h-full lg:min-h-0 lg:w-auto lg:rounded-xl',
         over && 'border-brand',

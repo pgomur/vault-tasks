@@ -1,4 +1,5 @@
-import { type RefObject, useEffect, useState } from 'react'
+import type { RefObject } from 'react'
+import { useElementSize } from './use-element-size'
 
 const CELL_CHROME = 40
 const SLOT_HEIGHT = 26
@@ -12,18 +13,5 @@ export function rowLimit(height: number, rows: number): number {
 }
 
 export function useRowLimit(grid: RefObject<HTMLElement | null>, rows: number): number {
-  const [height, setHeight] = useState(0)
-  useEffect(() => {
-    const element = grid.current
-    const observer = new ResizeObserver((entries) => {
-      setHeight(entries[0]?.contentRect.height ?? 0)
-    })
-    if (element !== null) {
-      observer.observe(element)
-    }
-    return () => {
-      observer.disconnect()
-    }
-  }, [grid])
-  return rowLimit(height, rows)
+  return rowLimit(useElementSize(grid).height, rows)
 }

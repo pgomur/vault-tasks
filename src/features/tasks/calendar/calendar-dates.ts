@@ -1,4 +1,4 @@
-import { addDays, parseISODate, toISODate } from '@/lib/dates'
+import { addDays, capitalize, parseISODate, toISODate } from '@/lib/dates'
 
 export const DAYS_PER_WEEK = 7
 
@@ -34,10 +34,6 @@ export function monthGrid(anchor: string): string[] {
 
 export function sameMonth(a: string, b: string): boolean {
   return a.slice(0, 7) === b.slice(0, 7)
-}
-
-function capitalize(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
 export function monthTitle(anchor: string, locale: string): string {

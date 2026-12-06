@@ -1,6 +1,6 @@
 import { type RefObject, useCallback } from 'react'
 import { updateTask } from '@/db/tasks'
-import { useTaskDrop } from './use-task-drop'
+import { useTaskDrop } from '@/features/tasks/shared/task-drag'
 
 export function useDayDrop(target: RefObject<HTMLElement | null>, date: string): boolean {
   const move = useCallback(

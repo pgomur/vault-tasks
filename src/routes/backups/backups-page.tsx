@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { useMessages } from '@/i18n/locale'
 import { BrowserData } from './browser-data'
-import { PageShell } from './page-shell'
+import { PageShell } from '@/routes/page-shell'
 
 interface BackupActionProps {
   icon: ReactNode

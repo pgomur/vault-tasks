@@ -5,7 +5,8 @@ import { removeAttachment } from '@/db/attachments'
 import type { Attachment } from '@/db/types'
 import { useMessages } from '@/i18n/locale'
 import { downloadAttachment, openAttachment } from './attachment-actions'
-import { canOpen, formatBytes } from './attachment-utils'
+import { formatBytes } from '@/lib/format-bytes'
+import { canOpen } from './attachment-utils'
 import { useImagePreview } from './use-attachments'
 
 function Thumbnail({ attachment }: { attachment: Attachment }): ReactElement {

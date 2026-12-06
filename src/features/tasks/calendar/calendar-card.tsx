@@ -1,12 +1,11 @@
 import { type ReactElement, memo } from 'react'
 import type { Project, Task } from '@/db/types'
 import { TaskKeyLabel } from '@/features/tasks/keys/task-key-label'
-import { useTaskOpener } from '@/features/tasks/page/use-task-opener'
 import { useMessages } from '@/i18n/locale'
 import { cn } from '@/lib/utils'
 import { useCalendar } from './calendar-context'
 import { CardMeta, CardTitle, CardTop, StatusDot } from './calendar-card-meta'
-import { useTaskDrag } from './use-task-drag'
+import { useCalendarButton } from './use-calendar-button'
 
 export type CardVariant = 'list' | 'row' | 'tight' | 'line'
 
@@ -58,16 +57,10 @@ function CalendarCardView({
   className,
   variant = 'list',
 }: CalendarCardProps): ReactElement {
-  const opener = useTaskOpener(task.id, onSelect)
-  const onDragStart = useTaskDrag(task.id)
+  const button = useCalendarButton(task, onSelect)
   return (
     <button
-      type="button"
-      draggable
-      onDragStart={onDragStart}
-      onClick={opener.onClick}
-      onAuxClick={opener.onAuxClick}
-      title={task.title}
+      {...button}
       className={cn(
         'bg-card hover:bg-accent focus-visible:ring-ring/50 flex w-full min-w-0 shrink-0 cursor-grab rounded-lg border text-left outline-none focus-visible:ring-[3px] active:cursor-grabbing',
         LAYOUT[variant],
