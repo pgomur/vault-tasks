@@ -61,7 +61,7 @@ export const COLOR_NAMES: Record<ProjectColor, ColorName> = {
   '#737373': 'gray',
 }
 
-export interface NewProject {
+interface NewProject {
   name: string
   color: string
 }
@@ -84,7 +84,7 @@ export async function createProject(input: NewProject, database: VaultDB = db): 
   })
 }
 
-export type ProjectPatch = Partial<Pick<Project, 'name' | 'color' | 'archivedAt'>>
+type ProjectPatch = Partial<Pick<Project, 'name' | 'color' | 'archivedAt'>>
 
 export async function updateProject(id: string, patch: ProjectPatch, database: VaultDB = db): Promise<void> {
   const fields = PROJECT_FIELDS.filter((field) => field in patch)

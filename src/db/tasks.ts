@@ -97,14 +97,6 @@ export function updateTask(id: string, patch: TaskPatch, database: VaultDB = db)
   return updateTasksWith([id], () => patch, database)
 }
 
-export function updateTaskWith(
-  id: string,
-  makePatch: (current: Task) => TaskPatch | null,
-  database: VaultDB = db,
-): Promise<void> {
-  return updateTasksWith([id], makePatch, database)
-}
-
 function editable(task: Task | undefined): task is Task {
   return task !== undefined && task.deleted === undefined && task.trashedAt === null
 }

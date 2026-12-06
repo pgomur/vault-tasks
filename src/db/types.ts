@@ -3,7 +3,7 @@ export interface Stamp {
   d: string
 }
 
-export interface SyncMeta<F extends string> {
+interface SyncMeta<F extends string> {
   id: string
   ts: Partial<Record<F, Stamp>>
   deleted?: Stamp

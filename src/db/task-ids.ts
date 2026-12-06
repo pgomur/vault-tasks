@@ -7,7 +7,7 @@ const PREFIX_SPACE = 16 ** KEY_PREFIX_LENGTH
 const FIRST_PREFIX = '0'.repeat(KEY_PREFIX_LENGTH)
 const PAGE_SIZE = 64
 
-export type GapScan = { kind: 'found'; prefix: string } | { kind: 'continue'; from: string } | { kind: 'overflow' }
+type GapScan = { kind: 'found'; prefix: string } | { kind: 'continue'; from: string } | { kind: 'overflow' }
 
 export function idPrefix(id: string): string {
   return id.slice(0, KEY_PREFIX_LENGTH).toLowerCase()

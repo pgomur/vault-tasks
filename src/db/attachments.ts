@@ -3,14 +3,14 @@ import type { Attachment } from './types'
 
 export const MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024
 
-export interface AttachmentFile {
+interface AttachmentFile {
   name: string
   type: string
   size: number
   arrayBuffer: () => Promise<ArrayBuffer>
 }
 
-export interface AddAttachmentsResult {
+interface AddAttachmentsResult {
   added: number
   tooLarge: string[]
 }
