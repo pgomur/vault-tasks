@@ -2,13 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULT_HOME_SETTINGS, parseHomeSettings } from './home-settings'
 
 describe('home settings', () => {
-  it('defaults to everything visible, 14 days and up to 6 automatic projects', () => {
+  it('defaults to both charts visible over 14 days', () => {
     expect(DEFAULT_HOME_SETTINGS).toEqual({
       version: 1,
-      charts: { completed: true, projects: true },
+      charts: { flow: true, status: true },
       completedDays: 14,
-      projectIds: [],
-      projectLimit: 6,
       sections: { overdue: false, today: true, undated: true, upcoming: false },
       columns: { key: true, status: true, priority: true, project: true, due: true },
       filters: { status: true, priority: true, type: true, project: true },
@@ -17,16 +15,12 @@ describe('home settings', () => {
 
   it('keeps valid values and repairs invalid ones field by field', () => {
     const settings = parseHomeSettings({
-      charts: { completed: false, projects: 'yes' },
+      charts: { flow: false, status: 'yes' },
       completedDays: 30,
-      projectIds: ['p1', 'p2'],
-      projectLimit: 9,
       columns: null,
     })
-    expect(settings.charts).toEqual({ completed: false, projects: true })
+    expect(settings.charts).toEqual({ flow: false, status: true })
     expect(settings.completedDays).toBe(30)
-    expect(settings.projectIds).toEqual(['p1', 'p2'])
-    expect(settings.projectLimit).toBe(6)
     expect(settings.columns).toEqual(DEFAULT_HOME_SETTINGS.columns)
   })
 

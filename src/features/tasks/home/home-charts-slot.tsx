@@ -6,7 +6,7 @@ const LazyHomeCharts = lazy(async () => ({ default: (await import('./home-charts
 
 export function HomeChartsSlot(): ReactElement | null {
   const { charts } = useHomeSettings()
-  const count = Number(charts.completed) + Number(charts.projects)
+  const count = Number(charts.flow) + Number(charts.status)
   const fallback = useMemo(() => <HomeChartsSkeleton count={count} />, [count])
   if (count === 0) {
     return null
