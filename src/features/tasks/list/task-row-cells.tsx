@@ -1,4 +1,3 @@
-import { Flag } from 'lucide-react'
 import type { ReactElement } from 'react'
 import type { Project, Task } from '@/db/types'
 import { ProjectDot } from '@/features/projects/project-dot'
@@ -30,18 +29,11 @@ export function PriorityCell({ task }: { task: Task }): ReactElement {
   return (
     <span
       className={cn(
-        'hidden items-center gap-1 text-xs font-medium lg:flex',
+        'hidden items-center gap-1 text-[13px] font-medium lg:flex',
         task.status === 'done' ? 'text-muted-foreground' : priorityTextClass(task.priority),
       )}
     >
-      {task.priority === 0 ? (
-        <EmptyCell />
-      ) : (
-        <>
-          <Flag aria-hidden="true" className="size-3.5 shrink-0" />
-          {priorityLabel(task.priority, m.priority.noPriority, m.priority)}
-        </>
-      )}
+      {task.priority === 0 ? <EmptyCell /> : priorityLabel(task.priority, m.priority.noPriority, m.priority)}
     </span>
   )
 }

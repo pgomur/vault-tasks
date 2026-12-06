@@ -48,7 +48,7 @@ export function SelectionBar({ tasks, projects }: SelectionBarProps): ReactEleme
   return (
     <section
       aria-label={m.selection.bar}
-      className="pointer-events-none fixed inset-x-0 bottom-24 z-40 flex justify-center px-3 lg:bottom-6 lg:pl-[calc(var(--sidebar-width)+1rem)]"
+      className="pointer-events-none fixed inset-x-0 bottom-[calc(1.5rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-3 lg:bottom-6 lg:pl-[calc(var(--sidebar-width)+1rem)] lg:group-has-data-[collapsible=icon]/sidebar-wrapper:pl-[calc(var(--sidebar-width-icon)+1rem)]"
     >
       <BarMenusProvider>
         <BarContent tasks={tasks} projects={projects} />
