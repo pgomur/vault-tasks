@@ -3,21 +3,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import {
   LOCALES,
   LOCALE_NAMES,
-  type LocalePreference,
+  isLocalePreference,
   setLocalePreference,
   useLocalePreference,
   useMessages,
 } from '@/i18n/locale'
 
-function isPreference(value: string): value is LocalePreference {
-  return value === 'auto' || LOCALES.some((locale) => locale === value)
-}
-
 export function LanguageSelect({ id }: { id: string }): ReactElement {
   const m = useMessages()
   const preference = useLocalePreference()
   const onValueChange = useCallback((value: string) => {
-    if (isPreference(value)) {
+    if (isLocalePreference(value)) {
       setLocalePreference(value)
     }
   }, [])

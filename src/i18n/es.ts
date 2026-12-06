@@ -44,7 +44,6 @@ export const es: Messages = {
     gray: 'Gris',
   },
   common: {
-    close: 'Cerrar',
     cancel: 'Cancelar',
   },
   nav: {
@@ -84,7 +83,6 @@ export const es: Messages = {
     nextDays: (days) => `Próximos ${days} días`,
     trashed: 'Eliminadas',
     pendingCount: (pending) => count(pending, 'pendiente', 'pendientes'),
-    taskCount: (tasks) => count(tasks, 'tarea', 'tareas'),
     resultCount: (results) => count(results, 'resultado', 'resultados'),
     searchTitle: (query) => `Resultados para «${query}»`,
     emptyToday: 'Nada pendiente para hoy.',

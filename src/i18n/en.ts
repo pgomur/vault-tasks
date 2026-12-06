@@ -54,7 +54,6 @@ export const en = {
   types,
   colors,
   common: {
-    close: 'Close',
     cancel: 'Cancel',
   },
   nav: {
@@ -94,7 +93,6 @@ export const en = {
     nextDays: (days: number): string => `Next ${days} days`,
     trashed: 'Deleted',
     pendingCount: (pending: number): string => count(pending, 'pending', 'pending'),
-    taskCount: (tasks: number): string => count(tasks, 'task', 'tasks'),
     resultCount: (results: number): string => count(results, 'result', 'results'),
     searchTitle: (query: string): string => `Results for “${query}”`,
     emptyToday: 'Nothing due today.',

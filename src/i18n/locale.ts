@@ -1,28 +1,18 @@
-import { useSyncExternalStore } from 'react'
+import { createSignal, readStored, useSignal, writeStored } from '@/lib/stored-value'
 import { type Messages, en } from './en'
 import { es } from './es'
 
 export const LOCALES = ['es', 'en'] as const
-export type Locale = (typeof LOCALES)[number]
-export type LocalePreference = Locale | 'auto'
+type Locale = (typeof LOCALES)[number]
+type LocalePreference = Locale | 'auto'
 
 export const LOCALE_NAMES: Record<Locale, string> = { es: 'Español', en: 'English' }
 
 const MESSAGES: Record<Locale, Messages> = { es, en }
 const STORAGE_KEY = 'vault-tasks:locale'
-const listeners = new Set<() => void>()
 
-function isPreference(value: string | null): value is LocalePreference {
-  return value === 'auto' || value === 'es' || value === 'en'
-}
-
-function readStored(): LocalePreference {
-  try {
-    const value = localStorage.getItem(STORAGE_KEY)
-    return isPreference(value) ? value : 'auto'
-  } catch {
-    return 'auto'
-  }
+export function isLocalePreference(value: string | null): value is LocalePreference {
+  return value === 'auto' || LOCALES.some((locale) => locale === value)
 }
 
 export function detectLocale(languages: readonly string[]): Locale {
@@ -39,47 +29,26 @@ function resolve(preference: LocalePreference): Locale {
   return preference === 'auto' ? detectLocale(navigator.languages) : preference
 }
 
-let preference: LocalePreference = readStored()
-let current: Locale = resolve(preference)
+const stored = readStored(STORAGE_KEY)
+const preference = createSignal<LocalePreference>(isLocalePreference(stored) ? stored : 'auto')
+let locale = resolve(preference.get())
 
 export function applyLocale(): void {
-  document.documentElement.lang = current
-}
-
-function persist(value: LocalePreference): boolean {
-  try {
-    localStorage.setItem(STORAGE_KEY, value)
-    return true
-  } catch {
-    return false
-  }
+  document.documentElement.lang = locale
 }
 
 export function setLocalePreference(value: LocalePreference): void {
-  preference = value
-  current = resolve(value)
-  persist(value)
+  writeStored(STORAGE_KEY, value)
+  locale = resolve(value)
+  preference.set(value)
   applyLocale()
-  for (const listener of listeners) {
-    listener()
-  }
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
-}
-
-export function messagesFor(locale: Locale): Messages {
-  return MESSAGES[locale]
 }
 
 export function useLocalePreference(): LocalePreference {
-  return useSyncExternalStore(subscribe, () => preference)
+  return useSignal(preference)
 }
 
 export function useMessages(): Messages {
-  return MESSAGES[useSyncExternalStore(subscribe, () => current)]
+  useSignal(preference)
+  return MESSAGES[locale]
 }

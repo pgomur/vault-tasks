@@ -1,54 +1,25 @@
-import { useSyncExternalStore } from 'react'
-import { useIsMobile } from '@/hooks/use-mobile'
+import { useIsDesktop } from '@/hooks/use-media-query'
+import { createSignal, readStored, useSignal, writeStored } from './stored-value'
 
-export type ViewMode = 'list' | 'board'
+type ViewMode = 'list' | 'board'
+
+const STORAGE_KEY = 'vault-tasks:view-mode'
+const mode = createSignal<ViewMode>(readStored(STORAGE_KEY) === 'board' ? 'board' : 'list')
 
 export function isViewMode(value: string): value is ViewMode {
   return value === 'list' || value === 'board'
 }
 
-const STORAGE_KEY = 'vault-tasks:view-mode'
-const listeners = new Set<() => void>()
-
-function readStored(): ViewMode {
-  try {
-    return localStorage.getItem(STORAGE_KEY) === 'board' ? 'board' : 'list'
-  } catch {
-    return 'list'
-  }
-}
-
-let current: ViewMode = readStored()
-
-function persist(mode: ViewMode): boolean {
-  try {
-    localStorage.setItem(STORAGE_KEY, mode)
-    return true
-  } catch {
-    return false
-  }
-}
-
-export function setViewMode(mode: ViewMode): void {
-  current = mode
-  persist(mode)
-  for (const listener of listeners) {
-    listener()
-  }
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
+export function setViewMode(next: ViewMode): void {
+  writeStored(STORAGE_KEY, next)
+  mode.set(next)
 }
 
 export function useViewMode(): ViewMode {
-  return useSyncExternalStore(subscribe, () => current)
+  return useSignal(mode)
 }
 
 export function useShownViewMode(): ViewMode {
-  const mode = useViewMode()
-  return useIsMobile() ? 'list' : mode
+  const chosen = useViewMode()
+  return useIsDesktop() ? chosen : 'list'
 }

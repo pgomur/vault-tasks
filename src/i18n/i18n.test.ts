@@ -34,9 +34,9 @@ describe('messages', () => {
 
   it('pluralises counts in both languages', () => {
     expect(en.views.pendingCount(1)).toBe('1 pending')
-    expect(en.views.taskCount(2)).toBe('2 tasks')
+    expect(en.views.pendingCount(2)).toBe('2 pending')
     expect(es.views.pendingCount(1)).toBe('1 pendiente')
-    expect(es.views.taskCount(2)).toBe('2 tareas')
+    expect(es.views.pendingCount(2)).toBe('2 pendientes')
   })
 
   it('translates validation keys and ignores missing errors', () => {

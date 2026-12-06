@@ -33,7 +33,6 @@
   --sidebar-ring: oklch(0.708 0 0);
   --brand: #2563eb;
   --warning: #c2410c;
-  --check: #a3a3a3;
   --status-todo-bg: #f0f0f0;
   --status-todo-fg: #525252;
   --status-todo-dot: #a3a3a3;
@@ -80,7 +79,6 @@
   --sidebar-ring: oklch(0.556 0 0);
   --brand: #6ea8fe;
   --warning: #fb923c;
-  --check: #5c5c5c;
   --status-todo-bg: #232325;
   --status-todo-fg: #c4c4c4;
   --status-todo-dot: #737373;
@@ -110,7 +108,6 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --color-brand: var(--brand);
   --color-warning: var(--warning);
-  --color-check: var(--check);
   --color-status-todo-bg: var(--status-todo-bg);
   --color-status-todo-fg: var(--status-todo-fg);
   --color-status-todo-dot: var(--status-todo-dot);
