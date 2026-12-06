@@ -22,8 +22,8 @@ export function ViewHeader({ title, subtitle, showToggle, extra, onNewTask }: Vi
         <h1 className="text-3xl font-semibold tracking-tight lg:text-[26px]">{title}</h1>
         {subtitle === '' ? null : <p className="text-muted-foreground text-sm">{subtitle}</p>}
       </div>
-      <div className={showToggle ? 'flex w-full items-center gap-2.5 lg:w-auto' : 'flex items-center gap-2.5'}>
-        {showToggle ? <ViewToggle className="w-full lg:w-auto" /> : null}
+      <div className="flex items-center gap-2.5 empty:hidden">
+        {showToggle ? <ViewToggle className="hidden lg:flex lg:w-auto" /> : null}
         {extra}
         <Button onClick={onNewTask} className="hidden lg:inline-flex">
           <Plus aria-hidden="true" />
@@ -44,7 +44,7 @@ export function NewTaskFab({ calendar, onClick }: { calendar: boolean; onClick: 
       size="icon"
       onClick={onClick}
       aria-label={m.list.newTask}
-      className="fixed right-5 bottom-24 z-30 size-14 rounded-2xl shadow-lg lg:hidden in-[body:has([data-select-mode=true])]:hidden [&_svg:not([class*='size-'])]:size-6"
+      className="fixed right-5 bottom-[calc(1.5rem+env(safe-area-inset-bottom))] z-30 size-14 rounded-2xl shadow-lg lg:hidden in-[body:has([data-select-mode=true])]:hidden [&_svg:not([class*='size-'])]:size-6"
     >
       <Plus aria-hidden="true" />
     </Button>

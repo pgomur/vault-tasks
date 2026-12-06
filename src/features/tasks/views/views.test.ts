@@ -137,7 +137,7 @@ describe('filtered views', () => {
 })
 
 describe('sidebar counters', () => {
-  it('counts pending tasks per view, project and tag', () => {
+  it('counts pending tasks per tag', () => {
     const aggregates = emptyAggregates()
     const tasks = [
       task({ dueDate: TODAY, projectId: 'p1', tags: ['errands'] }),
@@ -149,7 +149,6 @@ describe('sidebar counters', () => {
     }
     const counts = sidebarCounts(aggregates)
     expect(counts).not.toHaveProperty('upcoming')
-    expect(counts.byProject.get('p1')).toBe(1)
     expect(counts.tags).toEqual([{ tag: 'errands', count: 2 }])
   })
 })

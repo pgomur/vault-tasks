@@ -4,7 +4,7 @@ import { TaskBoard } from '@/features/tasks/board/task-board'
 import { FilterToolbar } from '@/features/tasks/filters/filter-toolbar'
 import { useTaskFilter } from '@/features/tasks/filters/use-task-filter'
 import { SelectModeButton, SelectionScope } from '@/features/tasks/selection/selection-scope'
-import { useViewMode } from '@/lib/view-mode'
+import { useShownViewMode } from '@/lib/view-mode'
 import { TaskListBody } from './task-list-body'
 import { useTableOptions } from './use-table-options'
 import { type View, type ViewModel, viewKey } from './views'
@@ -24,7 +24,7 @@ const MODE_BUTTON = <SelectModeButton />
 const SELECTABLE = new Set<View['kind']>(['all', 'project', 'tag', 'search'])
 
 export function TaskContent({ view, model, allowBoard, detailOpen, ...shared }: TaskContentProps): ReactElement {
-  const mode = useViewMode()
+  const mode = useShownViewMode()
   const { columns, filters } = useTableOptions(view)
   const { filter, setFilter, model: shown, active } = useTaskFilter(model, filters, viewKey(view))
   const board = allowBoard && mode === 'board'

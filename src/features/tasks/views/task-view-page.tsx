@@ -16,7 +16,7 @@ export function TaskViewPage({ view }: { view: View }): ReactElement {
   const closeDetail = useCallback(() => {
     setSelectedId(null)
   }, [])
-  const extra = useHeaderExtra(view.kind, projects)
+  const extra = useHeaderExtra(view.kind)
   if (byId === undefined || projects === undefined || model === undefined) {
     return <TaskViewSkeleton />
   }
@@ -24,7 +24,7 @@ export function TaskViewPage({ view }: { view: View }): ReactElement {
   const selected = candidate?.deleted === undefined ? candidate : undefined
   return (
     <div className="flex min-w-0 flex-1 lg:h-svh lg:flex-none">
-      <div className="mx-auto flex w-full max-w-6xl min-w-0 flex-1 flex-col gap-6 px-4 pt-2 pb-32 lg:min-h-0 lg:px-10 lg:py-8">
+      <div className="mx-auto flex w-full max-w-6xl min-w-0 flex-1 flex-col gap-6 px-4 pt-2 pb-28 lg:min-h-0 lg:px-10 lg:py-8">
         <ViewHeader
           title={model.title}
           subtitle={model.subtitle}
