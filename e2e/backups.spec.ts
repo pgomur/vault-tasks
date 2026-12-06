@@ -14,6 +14,8 @@ test('backups group export and import and the sidebar card only shows the last e
   await expect(page.getByRole('button', { name: 'Export' })).toBeDisabled()
   await expect(page.getByRole('button', { name: 'Import' })).toBeDisabled()
   await expect(page.getByText('Coming soon')).toHaveCount(2)
+  await expect(page.getByRole('heading', { name: 'Data in this browser', level: 2 })).toBeVisible()
+  await expect(page.getByText(/ of /u).first()).toBeVisible()
 
   await page.goto('/#/import')
   await expect(page.getByRole('heading', { name: 'Backups', level: 1 })).toBeVisible()

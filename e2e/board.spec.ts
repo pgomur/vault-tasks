@@ -40,3 +40,23 @@ test('the board groups by status, supports drag and drop and status changes from
   await expect(page.getByRole('region', { name: 'In review' })).toContainText('Fix the VAT calculation')
   expect(await cspViolations()).toEqual([])
 })
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test('projects always show the list', async ({ page }) => {
+    await page.goto('/')
+    await page.evaluate(() => {
+      localStorage.setItem('vault-tasks:view-mode', 'board')
+    })
+    await page.reload()
+    await page.getByRole('button', { name: 'Open menu' }).click()
+    await page.getByRole('button', { name: 'New project' }).click()
+    await page.getByLabel('Name').fill('Garden')
+    await page.getByRole('button', { name: 'Create project' }).click()
+    await page.getByRole('link', { name: 'Garden' }).click()
+    await expect(page.getByRole('radio', { name: 'Board' })).toBeHidden()
+    await expect(page.getByRole('region', { name: 'To do' })).toHaveCount(0)
+    await expect(page.getByText('No tasks here.')).toBeVisible()
+  })
+})
