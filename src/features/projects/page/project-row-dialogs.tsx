@@ -1,6 +1,6 @@
 import { type ReactElement, Suspense } from 'react'
 import type { Project } from '@/db/types'
-import { LazyProjectDialog } from '@/features/tasks/lazy-dialogs'
+import { LazyProjectDialog } from '@/features/projects/lazy-project-dialog'
 import { DeleteProjectDialog } from './delete-project-dialog'
 import type { ProjectDialogs } from './use-project-actions'
 

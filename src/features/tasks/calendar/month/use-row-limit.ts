@@ -1,5 +1,5 @@
 import type { RefObject } from 'react'
-import { useElementSize } from './use-element-size'
+import { useElementSize } from '@/hooks/use-element-size'
 
 const CELL_CHROME = 40
 const SLOT_HEIGHT = 26

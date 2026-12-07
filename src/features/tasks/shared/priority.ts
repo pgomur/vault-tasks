@@ -2,8 +2,6 @@ import type { Priority } from '@/db/types'
 
 export const PRIORITY_OPTIONS: readonly Priority[] = [0, 3, 2, 1]
 
-export const NO_PROJECT = 'none'
-
 export function parsePriority(value: string): Priority | null {
   return PRIORITY_OPTIONS.find((priority) => String(priority) === value) ?? null
 }

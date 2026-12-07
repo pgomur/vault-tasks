@@ -2,7 +2,7 @@ import { type ReactElement, useCallback } from 'react'
 import { Select, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { updateTask } from '@/db/tasks'
 import type { Project, Task } from '@/db/types'
-import { NO_PROJECT } from '@/features/tasks/shared/priority'
+import { NO_PROJECT } from '@/features/tasks/shared/no-project'
 import { ProjectOptions } from '@/features/tasks/shared/project-options'
 
 export function ProjectField({ task, projects }: { task: Task; projects: Project[] }): ReactElement {

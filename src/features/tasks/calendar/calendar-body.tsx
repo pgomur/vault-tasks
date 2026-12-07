@@ -1,11 +1,11 @@
 import type { ReactElement } from 'react'
 import type { Project, Task } from '@/db/types'
-import { CalendarToolbar } from './calendar-toolbar'
+import { CalendarToolbar } from './toolbar/calendar-toolbar'
 import { MobileDayList } from './mobile-day-list'
-import { MonthView } from './month-view'
+import { MonthView } from './month/month-view'
 import { UndatedPanel } from './undated-panel'
 import type { CalendarRange } from './use-calendar-range'
-import { WeekView } from './week-view'
+import { WeekView } from './week/week-view'
 
 interface CalendarBodyProps {
   mode: 'month' | 'week'

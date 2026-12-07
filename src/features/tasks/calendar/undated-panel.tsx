@@ -3,7 +3,7 @@ import { updateTask } from '@/db/tasks'
 import type { Project, Task } from '@/db/types'
 import { useMessages } from '@/i18n/locale'
 import { cn } from '@/lib/utils'
-import { CardList } from './calendar-cards'
+import { CardList } from './cards/calendar-cards'
 import { useTaskDrop } from '@/features/tasks/shared/task-drag'
 
 function clearDate(id: string): void {

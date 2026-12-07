@@ -3,7 +3,7 @@ import type { Project, Task } from '@/db/types'
 import { TaskKeyLabel } from '@/features/tasks/keys/task-key-label'
 import { useMessages } from '@/i18n/locale'
 import { cn } from '@/lib/utils'
-import { useCalendar } from './calendar-context'
+import { useCalendar } from '../calendar-context'
 import { CardMeta, CardTitle, CardTop, StatusDot } from './calendar-card-meta'
 import { useCalendarButton } from './use-calendar-button'
 

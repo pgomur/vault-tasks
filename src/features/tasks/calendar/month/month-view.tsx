@@ -2,7 +2,7 @@ import { type ReactElement, useRef } from 'react'
 import type { Task } from '@/db/types'
 import { useMessages } from '@/i18n/locale'
 import { cn } from '@/lib/utils'
-import { DAYS_PER_WEEK, sameMonth, weekdayNames } from './calendar-dates'
+import { DAYS_PER_WEEK, sameMonth, weekdayNames } from '../calendar-dates'
 import { DayCell } from './day-cell'
 import { useRowLimit } from './use-row-limit'
 

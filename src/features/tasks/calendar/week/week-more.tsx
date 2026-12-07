@@ -3,8 +3,8 @@ import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import type { Project, Task } from '@/db/types'
 import { useMessages } from '@/i18n/locale'
-import { CardList } from './calendar-cards'
-import { dayLabel } from './calendar-dates'
+import { CardList } from '../cards/calendar-cards'
+import { dayLabel } from '../calendar-dates'
 
 interface WeekMoreProps {
   date: string

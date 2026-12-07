@@ -3,10 +3,10 @@ import type { Task } from '@/db/types'
 import { STATUS_DOT_CLASS } from '@/features/tasks/shared/task-meta'
 import { useMessages } from '@/i18n/locale'
 import { cn } from '@/lib/utils'
-import { dayLabel } from './calendar-dates'
-import { DayAddButton, DayNumber } from './day-actions'
-import { DayTasks } from './day-tasks'
-import { useDayDrop } from './use-day-drop'
+import { dayLabel } from '../calendar-dates'
+import { DayAddButton, DayNumber } from '../day-actions'
+import { DayTasks } from '../day-tasks'
+import { useDayDrop } from '../use-day-drop'
 
 interface DayCellProps {
   date: string

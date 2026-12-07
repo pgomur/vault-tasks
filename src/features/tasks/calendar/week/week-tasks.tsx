@@ -1,10 +1,10 @@
 import { type ReactElement, useRef } from 'react'
 import type { Project, Task } from '@/db/types'
 import { useMessages } from '@/i18n/locale'
-import type { CardVariant } from './calendar-card'
-import { CardList } from './calendar-cards'
+import type { CardVariant } from '../cards/calendar-card'
+import { CardList } from '../cards/calendar-cards'
 import { compactCapacity, rowCapacity } from './row-capacity'
-import { useElementSize } from './use-element-size'
+import { useElementSize } from '@/hooks/use-element-size'
 import { WeekMore } from './week-more'
 
 interface WeekTasksProps {

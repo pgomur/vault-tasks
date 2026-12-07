@@ -3,8 +3,8 @@ import { type ReactElement, useCallback, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useMessages } from '@/i18n/locale'
-import { useCalendar } from './calendar-context'
-import { monthNames, monthStart } from './calendar-dates'
+import { useCalendar } from '../calendar-context'
+import { monthNames, monthStart } from '../calendar-dates'
 import { MonthButton } from './month-button'
 
 interface MonthPickerProps {

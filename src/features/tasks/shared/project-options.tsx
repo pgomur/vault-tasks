@@ -3,7 +3,7 @@ import { SelectContent, SelectItem } from '@/components/ui/select'
 import type { Project } from '@/db/types'
 import { ProjectDot } from '@/features/projects/project-dot'
 import { useMessages } from '@/i18n/locale'
-import { NO_PROJECT } from './priority'
+import { NO_PROJECT } from './no-project'
 
 export function ProjectOptions({
   projects,

@@ -2,8 +2,8 @@ import type { ReactElement } from 'react'
 import { useMessages } from '@/i18n/locale'
 import { parseISODate } from '@/lib/dates'
 import { cn } from '@/lib/utils'
-import { useCalendar } from './calendar-context'
-import { DayAddButton, DayNumber } from './day-actions'
+import { useCalendar } from '../calendar-context'
+import { DayAddButton, DayNumber } from '../day-actions'
 
 export function RowHeader({ date, short }: { date: string; short: boolean }): ReactElement {
   const m = useMessages()

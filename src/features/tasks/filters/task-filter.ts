@@ -1,6 +1,6 @@
 import type { Priority, Task, TaskStatus, TaskType } from '@/db/types'
 import { parseKeyQuery } from '@/features/tasks/keys/task-key'
-import { NO_PROJECT } from '@/features/tasks/shared/priority'
+import { NO_PROJECT } from '@/features/tasks/shared/no-project'
 import { matchesSearch, normalizeSearch } from '@/features/tasks/shared/search'
 
 export type StatusFacet = TaskStatus | 'trashed'

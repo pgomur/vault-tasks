@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import type { Task } from '@/db/types'
 import { useMessages } from '@/i18n/locale'
-import { CalendarChip } from './calendar-chip'
+import { CalendarChip } from './cards/calendar-chip'
 import { useCalendar } from './calendar-context'
 import { dayLabel } from './calendar-dates'
 

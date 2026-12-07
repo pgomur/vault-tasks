@@ -1,5 +1,5 @@
 import { type ReactNode, useMemo } from 'react'
-import { CalendarModeToggle } from '@/features/tasks/calendar/calendar-mode-toggle'
+import { CalendarModeToggle } from '@/features/tasks/calendar/toolbar/calendar-mode-toggle'
 import { HomeCustomizeButton } from '@/features/tasks/home/home-customize-button'
 import type { View } from './views'
 

@@ -1,4 +1,4 @@
-import type { CardVariant } from './calendar-card'
+import type { CardVariant } from '../cards/calendar-card'
 
 const CARD_WIDTH = 224
 const MORE_WIDTH = 88

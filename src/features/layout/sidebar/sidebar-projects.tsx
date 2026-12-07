@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/sidebar'
 import type { Project } from '@/db/types'
 import { ProjectDot } from '@/features/projects/project-dot'
-import { LazyProjectDialog } from '@/features/tasks/lazy-dialogs'
+import { LazyProjectDialog } from '@/features/projects/lazy-project-dialog'
 import { useMessages } from '@/i18n/locale'
 import { GROUP_LABEL, NAV_ITEM } from './nav-styles'
 import { useCloseOnNavigate } from './use-close-on-navigate'

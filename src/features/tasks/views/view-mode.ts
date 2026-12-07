@@ -1,5 +1,5 @@
 import { useIsDesktop } from '@/hooks/use-media-query'
-import { createSignal, readStored, useSignal, writeStored } from './stored-value'
+import { createSignal, readStored, useSignal, writeStored } from '@/lib/stored-value'
 
 type ViewMode = 'list' | 'board'
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Task } from '@/db/types'
-import { NO_PROJECT } from '@/features/tasks/shared/priority'
+import { NO_PROJECT } from '@/features/tasks/shared/no-project'
 import { EMPTY_FILTER, isFilterActive, taskMatcher, toggleValue } from './task-filter'
 
 function task(overrides: Partial<Task>): Task {

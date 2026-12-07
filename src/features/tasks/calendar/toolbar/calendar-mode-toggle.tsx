@@ -1,7 +1,7 @@
 import { type ReactElement, useCallback } from 'react'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useMessages } from '@/i18n/locale'
-import { CALENDAR_MODES, parseCalendarMode, setCalendarMode, useCalendarMode } from './calendar-mode'
+import { CALENDAR_MODES, parseCalendarMode, setCalendarMode, useCalendarMode } from '../calendar-mode'
 
 export function CalendarModeToggle(): ReactElement {
   const m = useMessages()

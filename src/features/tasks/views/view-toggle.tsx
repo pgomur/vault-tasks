@@ -3,7 +3,7 @@ import { type ReactElement, useCallback } from 'react'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useMessages } from '@/i18n/locale'
 import { cn } from '@/lib/utils'
-import { isViewMode, setViewMode, useViewMode } from '@/lib/view-mode'
+import { isViewMode, setViewMode, useViewMode } from './view-mode'
 
 export function ViewToggle({ className }: { className?: string }): ReactElement {
   const m = useMessages()

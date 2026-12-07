@@ -1,7 +1,7 @@
 import { type ReactElement, useMemo } from 'react'
 import type { Project, Task } from '@/db/types'
 import { CalendarCard, type CardVariant } from './calendar-card'
-import { useCalendar } from './calendar-context'
+import { useCalendar } from '../calendar-context'
 
 interface CardListProps {
   tasks: readonly Task[]

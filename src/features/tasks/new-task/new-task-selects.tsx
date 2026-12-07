@@ -5,7 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import type { Project } from '@/db/types'
 import { useMessages } from '@/i18n/locale'
 import type { NewTaskValues } from './new-task-schema'
-import { NO_PROJECT } from '@/features/tasks/shared/priority'
+import { NO_PROJECT } from '@/features/tasks/shared/no-project'
 import { TypeOptions } from '@/features/tasks/shared/type-options'
 import { ProjectOptions } from '@/features/tasks/shared/project-options'
 

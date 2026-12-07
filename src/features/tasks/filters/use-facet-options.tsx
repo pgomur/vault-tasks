@@ -1,11 +1,11 @@
 import { Flag, FlagOff } from 'lucide-react'
 import { useMemo } from 'react'
 import { type Priority, type Project, TASK_TYPES, type TaskType } from '@/db/types'
-import { ProjectDot } from '@/features/projects/project-dot'
-import { NO_PROJECT, priorityLabel, priorityTextClass } from '@/features/tasks/shared/priority'
+import { priorityLabel, priorityTextClass } from '@/features/tasks/shared/priority'
 import { TypeIcon } from '@/features/tasks/shared/type-icon'
 import { useMessages } from '@/i18n/locale'
 import type { FacetOption } from './facet-filter'
+import { projectOptions } from './project-options'
 import { statusOptions } from './status-options'
 import type { StatusFacet } from './task-filter'
 
@@ -38,16 +38,7 @@ export function useFacetOptions(projects: readonly Project[], trashed: boolean):
         label: m.types[type],
         icon: <TypeIcon type={type} decorative />,
       })),
-      projects: [
-        ...projects
-          .filter((project) => project.archivedAt === null)
-          .map((project) => ({ value: project.id, label: project.name, icon: <ProjectDot color={project.color} /> })),
-        {
-          value: NO_PROJECT,
-          label: m.filters.noProject,
-          icon: <span aria-hidden="true" className="border-muted-foreground size-2 shrink-0 rounded-full border" />,
-        },
-      ],
+      projects: projectOptions(projects, m),
     }),
     [m, projects, trashed],
   )
