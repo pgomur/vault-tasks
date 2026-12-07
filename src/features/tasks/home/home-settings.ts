@@ -1,5 +1,5 @@
 import '@/lib/zod-setup'
-import { z } from 'zod'
+import { catch as fallback, z } from 'zod/mini'
 
 export const ACTIVITY_PERIODS = [7, 14, 30] as const
 export const SECTION_KEYS = ['overdue', 'today', 'undated', 'upcoming'] as const
@@ -11,18 +11,18 @@ export type ColumnKey = (typeof COLUMN_KEYS)[number]
 export type FilterKey = (typeof FILTER_KEYS)[number]
 export type ActivityPeriod = (typeof ACTIVITY_PERIODS)[number]
 
-function flags<S extends z.ZodRawShape>(shape: S) {
+function flags<S extends Record<string, z.ZodMiniType>>(shape: S) {
   const schema = z.object(shape)
-  return schema.catch(schema.parse({}))
+  return fallback(schema, schema.parse({}))
 }
 
 function buildSchema() {
-  const on = z.boolean().catch(true)
-  const off = z.boolean().catch(false)
+  const on = fallback(z.boolean(), true)
+  const off = fallback(z.boolean(), false)
   return z.object({
-    version: z.literal(1).catch(1),
+    version: fallback(z.literal(1), 1),
     charts: flags({ flow: on, status: on }),
-    completedDays: z.union(ACTIVITY_PERIODS.map((days) => z.literal(days))).catch(14),
+    completedDays: fallback(z.union(ACTIVITY_PERIODS.map((days) => z.literal(days))), 14),
     sections: flags({ overdue: off, today: on, undated: on, upcoming: off }),
     columns: flags({ key: on, status: on, priority: on, project: on, due: on }),
     filters: flags({ status: on, priority: on, type: on, project: on }),
