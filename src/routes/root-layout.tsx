@@ -5,6 +5,7 @@ import { AppSidebar } from '@/features/layout/sidebar/app-sidebar'
 import { MobileHeader } from '@/features/layout/mobile-chrome'
 import { useSidebarOpen } from '@/features/layout/use-sidebar-open'
 import { TaskKeysProvider } from '@/features/tasks/keys/task-keys-provider'
+import { UpdateBanner } from '@/features/layout/update-banner'
 
 export function RootLayout(): ReactElement {
   const [open, setOpen] = useSidebarOpen()
@@ -17,6 +18,7 @@ export function RootLayout(): ReactElement {
           <Outlet />
         </TaskKeysProvider>
       </SidebarInset>
+      <UpdateBanner />
     </SidebarProvider>
   )
 }

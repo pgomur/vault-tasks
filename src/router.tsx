@@ -1,11 +1,20 @@
-import { createHashHistory, createRootRoute, createRoute, createRouter, redirect } from '@tanstack/react-router'
-import { BackupsPage } from '@/routes/backups/backups-page'
+import {
+  createHashHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  lazyRouteComponent,
+  redirect,
+} from '@tanstack/react-router'
 import { RootLayout } from '@/routes/root-layout'
-import { SettingsPage } from '@/routes/settings/settings-page'
-import { ProjectsPage } from '@/features/projects/page/projects-page'
+import { RouteError } from '@/routes/route-error'
 import { AllPage, ProjectPage, HomePage, SearchPage, TagPage, TaskRoutePage, UpcomingPage } from '@/routes/view-pages'
 
 const rootRoute = createRootRoute({ component: RootLayout })
+
+const ProjectsPage = lazyRouteComponent(() => import('@/features/projects/page/projects-page'), 'ProjectsPage')
+const BackupsPage = lazyRouteComponent(() => import('@/routes/backups/backups-page'), 'BackupsPage')
+const SettingsPage = lazyRouteComponent(() => import('@/routes/settings/settings-page'), 'SettingsPage')
 
 const projectRoute = createRoute({ getParentRoute: () => rootRoute, path: '/project/$projectId' })
 const tagRoute = createRoute({ getParentRoute: () => rootRoute, path: '/tag/$tag' })
@@ -73,7 +82,7 @@ const routeTree = rootRoute.addChildren([
   createRoute({ getParentRoute: () => rootRoute, path: '/settings', component: SettingsPage }),
 ])
 
-export const router = createRouter({ routeTree, history: createHashHistory() })
+export const router = createRouter({ routeTree, history: createHashHistory(), defaultErrorComponent: RouteError })
 
 declare module '@tanstack/react-router' {
   interface Register {
