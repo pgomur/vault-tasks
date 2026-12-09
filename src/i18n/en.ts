@@ -1,7 +1,8 @@
 import type { ColorName } from '@/db/projects'
 import type { TaskStatus, TaskType } from '@/db/types'
 import type { DateLabels } from '@/lib/dates'
-import { projectsEn, selectionEn, storageEn, trashEn } from './en-manage'
+import { appEn, projectsEn, selectionEn, storageEn, trashEn } from './en-manage'
+import { vaultEn } from './en-vault'
 
 function count(value: number, one: string, other: string): string {
   return `${value} ${value === 1 ? one : other}`
@@ -221,6 +222,7 @@ export const en = {
   trash: trashEn,
   selection: selectionEn,
   storage: storageEn,
+  app: appEn,
   taskPage: {
     back: 'Back',
     openFull: 'Open full screen',
@@ -235,6 +237,7 @@ export const en = {
     submit: 'Create task',
   },
   projects: projectsEn,
+  vault: vaultEn,
   newProject: {
     title: 'New project',
     name: 'Name',
@@ -254,7 +257,6 @@ export const en = {
     exportBody: 'Save all your tasks, projects and files in an encrypted .vtsk file.',
     importTitle: 'Import',
     importBody: 'Restore a .vtsk backup into this browser.',
-    soon: 'Coming soon',
     settingsTitle: 'Settings',
     device: 'Device',
     theme: 'Theme',

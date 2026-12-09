@@ -92,3 +92,13 @@ export const storageEn = {
   quotaNote:
     'Includes the app itself, saved for offline use, and your data. The total is reported by the browser and may not be real: Chrome always shows what is used plus 10 GB.',
 }
+
+export const appEn = {
+  updateReady: 'A new version of Vault Task is ready.',
+  update: 'Update',
+  later: 'Later',
+  errorTitle: 'Something went wrong',
+  errorBody:
+    'The app could not load this screen. Your data is still in this browser. Reload to try again; if it keeps failing, the browser may be blocking local storage (for example in strict private mode or with no free space).',
+  reload: 'Reload',
+}

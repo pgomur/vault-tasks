@@ -97,3 +97,13 @@ export const storageEs: Messages['storage'] = {
   quotaNote:
     'Incluye la propia app, guardada para funcionar sin conexión, y tus datos. El total lo indica el navegador y puede no ser real: Chrome muestra siempre lo usado más 10 GB.',
 }
+
+export const appEs: Messages['app'] = {
+  updateReady: 'Hay una versión nueva de Vault Task lista.',
+  update: 'Actualizar',
+  later: 'Más tarde',
+  errorTitle: 'Algo ha fallado',
+  errorBody:
+    'La app no ha podido cargar esta pantalla. Tus datos siguen en este navegador. Recarga para intentarlo de nuevo; si sigue fallando, puede que el navegador esté bloqueando el almacenamiento local (por ejemplo, en modo privado estricto o sin espacio libre).',
+  reload: 'Recargar',
+}

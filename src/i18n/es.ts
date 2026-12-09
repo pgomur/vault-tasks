@@ -1,5 +1,6 @@
 import type { Messages } from './en'
-import { projectsEs, selectionEs, storageEs, trashEs } from './es-manage'
+import { appEs, projectsEs, selectionEs, storageEs, trashEs } from './es-manage'
+import { vaultEs } from './es-vault'
 
 function count(value: number, one: string, other: string): string {
   return `${value} ${value === 1 ? one : other}`
@@ -211,6 +212,7 @@ export const es: Messages = {
   trash: trashEs,
   selection: selectionEs,
   storage: storageEs,
+  app: appEs,
   taskPage: {
     back: 'Volver',
     openFull: 'Abrir en pantalla completa',
@@ -225,6 +227,7 @@ export const es: Messages = {
     submit: 'Crear tarea',
   },
   projects: projectsEs,
+  vault: vaultEs,
   newProject: {
     title: 'Nuevo proyecto',
     name: 'Nombre',
@@ -245,7 +248,6 @@ export const es: Messages = {
     exportBody: 'Guarda todas tus tareas, proyectos y archivos en un fichero .vtsk cifrado.',
     importTitle: 'Importar',
     importBody: 'Recupera una copia .vtsk en este navegador.',
-    soon: 'Próximamente',
     settingsTitle: 'Ajustes',
     device: 'Dispositivo',
     theme: 'Tema',
