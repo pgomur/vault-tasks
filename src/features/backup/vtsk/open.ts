@@ -45,7 +45,7 @@ export async function unlockWithRecovery(parsed: ParsedHeader, code: string): Pr
   }
 }
 
-export async function openBody(file: Blob, parsed: ParsedHeader, dek: Bytes): Promise<Blob> {
+export async function bodyStream(file: Blob, parsed: ParsedHeader, dek: Bytes): Promise<ReadableStream<Uint8Array>> {
   const { header } = parsed
   if (header.chunk !== CHUNK_SIZE) {
     throw new VaultError('unsupported')
@@ -53,10 +53,18 @@ export async function openBody(file: Blob, parsed: ParsedHeader, dek: Bytes): Pr
   const key = await hkdfAesKey(dek, fromBase64(header.salt), LABELS[header.v].payload)
   const decrypted = file.slice(parsed.bodyOffset).stream().pipeThrough(decryptStream(key))
   const compressed = header.v === 1 ? decrypted : decrypted.pipeThrough(unframeStream())
-  const stream = compressed.pipeThrough(new DecompressionStream('gzip')).pipeThrough(limitStream())
+  return compressed.pipeThrough(new DecompressionStream('gzip')).pipeThrough(limitStream())
+}
+
+export async function asVaultError<T>(work: Promise<T>): Promise<T> {
   try {
-    return await new Response(stream).blob()
+    return await work
   } catch (error) {
     throw error instanceof VaultError ? error : new VaultError('corrupt')
   }
+}
+
+export async function openBody(file: Blob, parsed: ParsedHeader, dek: Bytes): Promise<Blob> {
+  const stream = await bodyStream(file, parsed, dek)
+  return asVaultError(new Response(stream).blob())
 }

@@ -51,6 +51,16 @@ describe('in-memory task store', () => {
     expect(find(afterUpdate, b)).toBe(find(afterCreate, b))
     expect(find(afterUpdate, a)).not.toBe(find(afterCreate, a))
   })
+
+  it('drops permanently deleted tasks from memory but keeps their id for stable keys', async () => {
+    await nextSnapshot()
+    const gone = await createTask({ title: 'Gone' })
+    await trashTask(gone)
+    await purgeTask(gone)
+    const snapshot = current()
+    expect(snapshot.byId.has(gone)).toBe(false)
+    expect(snapshot.sortedHex.length).toBeGreaterThan(snapshot.byId.size)
+  })
 })
 
 const STATUSES = ['todo', 'doing', 'review', 'done'] as const

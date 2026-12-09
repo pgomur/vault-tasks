@@ -11,7 +11,7 @@ export interface VaultContents {
   tasks: Task[]
   projects: Project[]
   attachments: Attachment[]
-  data: ReadonlyMap<string, ArrayBuffer>
+  data: ReadonlyMap<string, Blob>
 }
 
 export interface ParsedPayload {
@@ -20,13 +20,13 @@ export interface ParsedPayload {
 }
 
 export function buildPayload(contents: VaultContents, exportedAt: number): Blob {
-  const parts: ArrayBuffer[] = []
+  const parts: Blob[] = []
   const attachments = contents.attachments.map((attachment) => {
     const data = attachment.deleted === undefined ? contents.data.get(attachment.id) : undefined
     if (data !== undefined) {
       parts.push(data)
     }
-    return { ...attachment, bytes: data?.byteLength ?? 0 }
+    return { ...attachment, bytes: data?.size ?? 0 }
   })
   const manifest: Manifest = {
     format: 1,

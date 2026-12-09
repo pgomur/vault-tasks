@@ -22,6 +22,7 @@ export default defineConfig({
   base: './',
   build: {
     modulePreload: { polyfill: false },
+    chunkSizeWarningLimit: 900,
   },
   plugins: [
     react(),

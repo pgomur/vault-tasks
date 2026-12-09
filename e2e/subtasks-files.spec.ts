@@ -1,4 +1,15 @@
+import type { Locator, Page } from '@playwright/test'
 import { addTask, expect, test } from './fixtures.ts'
+
+async function openFile(page: Page, details: Locator, name: string): Promise<string> {
+  const popup = page.context().waitForEvent('page')
+  await details.getByRole('button', { name: `Open ${name}` }).click()
+  const opened = await popup
+  await expect(opened.locator('body')).toHaveText('Passport and tickets')
+  const url = opened.url()
+  await opened.close()
+  return url
+}
 
 test('subtasks are real tasks linked to their parent', async ({ page, cspViolations }) => {
   await page.goto('/#/all')
@@ -57,6 +68,11 @@ test('files are kept with the task', async ({ page, cspViolations }) => {
     buffer: Buffer.from('Passport and tickets'),
   })
   await expect(details.getByText('notes.txt')).toBeVisible()
+  const first = await openFile(page, details, 'notes.txt')
+  const second = await openFile(page, details, 'notes.txt')
+  expect(first).toMatch(/^blob:/u)
+  expect(second).toBe(first)
+  await expect(details.getByRole('button', { name: 'Download notes.txt' })).toBeVisible()
 
   await page.reload()
   await page.getByRole('button', { name: /^Write the report/u }).click()

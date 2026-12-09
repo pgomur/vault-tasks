@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react'
 import { type TaskPatch, statusPatch, updateTasksWith } from '@/db/tasks'
 import { purgeTasks, restoreTasks, trashTasks } from '@/db/trash'
+import { releaseAllBlobs } from '@/lib/download'
 import type { Priority, Task, TaskStatus, TaskType } from '@/db/types'
 import { useSelection } from './selection-context'
 
@@ -67,7 +68,7 @@ export function useBulk(tasks: readonly Task[]): Bulk {
   }, [clear, trashed])
   const erase = useCallback(() => {
     clear()
-    void purgeTasks(trashed)
+    void purgeTasks(trashed).then(releaseAllBlobs)
   }, [clear, trashed])
   return { live, trashed, hasSubtasks, setStatus, setType, setPriority, setProject, setDueDate, trash, restore, erase }
 }

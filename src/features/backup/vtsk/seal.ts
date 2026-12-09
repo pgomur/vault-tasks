@@ -1,10 +1,11 @@
-import { type Bytes, randomBytes, toBase64 } from './bytes'
+import { type Bytes, concatBytes, randomBytes, toBase64 } from './bytes'
+import { gzipStream, measurePlain } from './compress'
 import { CHUNK_SIZE, FORMAT_VERSION, KEY_LENGTH, LABELS } from './constants'
 import { frame } from './frame'
 import { encodeHeader } from './header'
 import type { KeySlotV2 } from './header-schema'
 import { deriveSecret, type KdfParams } from './kdf'
-import { hkdfAesKey, hkdfMacKey, importAesKey, sha256, wrapKey } from './keys'
+import { hkdfAesKey, hkdfMacKey, importAesKey, wrapKey } from './keys'
 import { type RecoveryPublic, sealToRecoveryV2 } from './recovery-v2'
 import { encryptStream } from './stream'
 
@@ -16,6 +17,7 @@ export interface SealOptions {
   kdf: KdfParams
   recoveryKey: RecoveryPublic | null
   onKeyReady?: () => void
+  onWritten?: () => void
 }
 
 export interface SealCheck {
@@ -48,14 +50,23 @@ async function passwordSlot(options: SealOptions, dek: Bytes): Promise<{ slot: K
   return { slot: { kind: 'password', salt: toBase64(salt), ...options.kdf, wrap }, kek }
 }
 
-async function sealBody(plain: Blob, dek: Bytes, salt: Bytes): Promise<Blob> {
-  const key = await hkdfAesKey(dek, salt, LABEL.payload)
-  const compressed = await new Response(plain.stream().pipeThrough(new CompressionStream('gzip'))).blob()
-  const framed = frame(compressed)
-  return new Response(framed.stream().pipeThrough(encryptStream(key))).blob()
+export interface SealedStream {
+  head: Bytes
+  body: ReadableStream<Uint8Array>
+  check: SealCheck
 }
 
-export async function sealVault(plain: Blob, options: SealOptions): Promise<Sealed> {
+async function sealedBody(
+  plain: Blob,
+  dek: Bytes,
+  salt: Bytes,
+  compressed: number,
+): Promise<ReadableStream<Uint8Array>> {
+  const key = await hkdfAesKey(dek, salt, LABEL.payload)
+  return frame(gzipStream(plain), compressed).pipeThrough(encryptStream(key))
+}
+
+export async function sealVaultStream(plain: Blob, options: SealOptions): Promise<SealedStream> {
   const dek = randomBytes(KEY_LENGTH)
   const salt = randomBytes(KEY_LENGTH)
   const password = await passwordSlot(options, dek)
@@ -65,11 +76,17 @@ export async function sealVault(plain: Blob, options: SealOptions): Promise<Seal
     keys.push(await recoverySlot(options.recoveryKey, dek))
   }
   const signed = encodeHeader({ v: FORMAT_VERSION, chunk: CHUNK_SIZE, salt: toBase64(salt), keys })
-  const mac = await crypto.subtle.sign('HMAC', await hkdfMacKey(dek, LABEL.header), signed)
-  const body = await sealBody(plain, dek, salt)
-  const digest = await sha256(new Uint8Array(await plain.arrayBuffer()))
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', await hkdfMacKey(dek, LABEL.header), signed))
+  const { compressed, digest } = await measurePlain(plain)
   return {
-    file: new Blob([signed, mac, body], { type: VTSK_MIME }),
+    head: concatBytes([signed, mac]),
+    body: await sealedBody(plain, dek, salt, compressed),
     check: { dek, digest, passwordKek: password.kek },
   }
+}
+
+export async function sealVault(plain: Blob, options: SealOptions): Promise<Sealed> {
+  const sealed = await sealVaultStream(plain, options)
+  const body = await new Response(sealed.body).blob()
+  return { file: new Blob([sealed.head, body], { type: VTSK_MIME }), check: sealed.check }
 }

@@ -80,7 +80,11 @@ function replace(task: Task): boolean {
     contribute(aggregates, previous, -1)
   }
   children.replace(previous, task)
-  byId.set(task.id, task)
+  if (task.deleted === undefined) {
+    byId.set(task.id, task)
+  } else {
+    byId.delete(task.id)
+  }
   const list = listFor(task)
   if (list !== null) {
     insertOrdered(list, task, compareFor(list))
@@ -112,7 +116,9 @@ async function load(): Promise<void> {
   aggregates = emptyAggregates()
   byId.clear()
   for (const task of all) {
-    byId.set(task.id, task)
+    if (task.deleted === undefined) {
+      byId.set(task.id, task)
+    }
     contribute(aggregates, task, 1)
   }
   children.reset(all)

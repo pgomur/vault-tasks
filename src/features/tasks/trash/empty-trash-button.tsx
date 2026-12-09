@@ -1,6 +1,7 @@
 import { type ReactElement, useCallback } from 'react'
 import { Button } from '@/components/ui/button'
 import { emptyTrash } from '@/db/trash'
+import { releaseAllBlobs } from '@/lib/download'
 import { useTaskSnapshot } from '@/features/tasks/store/task-store'
 import { useMessages } from '@/i18n/locale'
 import { ConfirmDialog } from './confirm-dialog'
@@ -12,7 +13,7 @@ export function EmptyTrashButton(): ReactElement {
   const total = useTaskSnapshot()?.index.trashed.length ?? 0
   const empty = useCallback(() => {
     confirm.setOpen(false)
-    void emptyTrash()
+    void emptyTrash().then(releaseAllBlobs)
   }, [confirm])
   return (
     <>

@@ -1,11 +1,11 @@
 import { createPolicy } from '@/lib/trusted-types'
 import { VaultError } from '../vtsk/errors'
-import type { OpenRequest, RecoveryKeyTransfer, SealRequest, VaultSecret, VaultStep, WorkerResponse } from './protocol'
+import type { OpenRequest, SealRequest, VaultSecret, VaultStep, WorkerResponse } from './protocol'
 
 type OnStep = (step: VaultStep) => void
 
 interface Pending {
-  resolve: (blob: Blob) => void
+  resolve: (blob: Blob | null) => void
   reject: (error: VaultError) => void
   onStep: OnStep
 }
@@ -71,7 +71,7 @@ function getWorker(): Promise<Worker> {
 
 type RequestBody = Omit<SealRequest, 'id'> | Omit<OpenRequest, 'id'>
 
-async function run(body: RequestBody, onStep: OnStep): Promise<Blob> {
+async function run(body: RequestBody, onStep: OnStep): Promise<Blob | null> {
   const target = await getWorker()
   const id = nextId
   nextId += 1
@@ -81,15 +81,16 @@ async function run(body: RequestBody, onStep: OnStep): Promise<Blob> {
   })
 }
 
-export function sealInWorker(
-  plain: Blob,
-  password: string,
-  recoveryKey: RecoveryKeyTransfer | null,
-  onStep: OnStep,
-): Promise<Blob> {
-  return run({ op: 'seal', plain, password, recoveryKey }, onStep)
+export type SealJob = Omit<SealRequest, 'id' | 'op'>
+
+export function sealInWorker(job: SealJob, onStep: OnStep): Promise<Blob | null> {
+  return run({ op: 'seal', ...job }, onStep)
 }
 
-export function openInWorker(file: Blob, secret: VaultSecret, onStep: OnStep): Promise<Blob> {
-  return run({ op: 'open', file, secret }, onStep)
+export async function openInWorker(file: Blob, secret: VaultSecret, onStep: OnStep): Promise<Blob> {
+  const opened = await run({ op: 'open', file, secret }, onStep)
+  if (opened === null) {
+    throw new VaultError('corrupt')
+  }
+  return opened
 }

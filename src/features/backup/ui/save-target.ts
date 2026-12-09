@@ -3,7 +3,7 @@ import { VTSK_MIME } from '../vtsk/seal'
 
 export interface SaveTarget {
   name: string
-  write: (blob: Blob) => Promise<void>
+  file: FileSystemFileHandle | null
 }
 
 interface SavePickerOptions {
@@ -18,12 +18,12 @@ declare global {
 }
 
 function downloadTarget(name: string): SaveTarget {
-  return {
-    name,
-    write: (blob) => {
-      downloadBlob(blob, name)
-      return Promise.resolve()
-    },
+  return { name, file: null }
+}
+
+export function saveSealed(target: SaveTarget, sealed: Blob | null): void {
+  if (sealed !== null) {
+    downloadBlob(sealed, target.name)
   }
 }
 
@@ -36,14 +36,7 @@ export async function pickSaveTarget(name: string): Promise<SaveTarget | null> {
       suggestedName: name,
       types: [{ description: 'Vault Task backup', accept: { [VTSK_MIME]: ['.vtsk'] } }],
     })
-    return {
-      name: handle.name,
-      write: async (blob) => {
-        const writable = await handle.createWritable()
-        await writable.write(blob)
-        await writable.close()
-      },
-    }
+    return { name: handle.name, file: handle }
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') {
       return null

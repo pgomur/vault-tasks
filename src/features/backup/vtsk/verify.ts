@@ -2,8 +2,9 @@ import { equalBytes, fromBase64 } from './bytes'
 import { LABELS } from './constants'
 import { VaultError } from './errors'
 import { readHeader } from './header'
-import { sha256, unwrapKey } from './keys'
-import { openBody, verifyHeaderMac } from './open'
+import { streamDigest } from './digest'
+import { unwrapKey } from './keys'
+import { asVaultError, bodyStream, verifyHeaderMac } from './open'
 import type { SealCheck } from './seal'
 
 export async function verifySealed(file: Blob, check: SealCheck): Promise<void> {
@@ -17,10 +18,10 @@ export async function verifySealed(file: Blob, check: SealCheck): Promise<void> 
     throw new VaultError('corrupt')
   }
   await verifyHeaderMac(parsed, dek)
-  const plain = await openBody(file, parsed, dek)
+  const digest = await asVaultError(streamDigest(await bodyStream(file, parsed, dek)))
   dek.fill(0)
   check.dek.fill(0)
-  if (!equalBytes(await sha256(new Uint8Array(await plain.arrayBuffer())), check.digest)) {
+  if (!equalBytes(digest, check.digest)) {
     throw new VaultError('corrupt')
   }
 }

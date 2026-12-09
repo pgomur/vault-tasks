@@ -29,12 +29,14 @@ function mergeStamped<F extends string, R extends Stamped<F> & Record<F, unknown
   if (incoming.deleted !== undefined) {
     return incoming
   }
+  const taken = fields.filter((field) => isNewer(incoming.ts[field], local.ts[field]))
+  if (taken.length === 0) {
+    return local
+  }
   const merged: R = { ...local, ts: { ...local.ts }, updatedAt: Math.max(local.updatedAt, incoming.updatedAt) }
-  for (const field of fields) {
-    if (isNewer(incoming.ts[field], local.ts[field])) {
-      merged[field] = incoming[field]
-      merged.ts[field] = incoming.ts[field]
-    }
+  for (const field of taken) {
+    merged[field] = incoming[field]
+    merged.ts[field] = incoming.ts[field]
   }
   return merged
 }
@@ -58,8 +60,4 @@ export function attachmentAction(
     return local !== undefined && local.deleted === undefined ? 'remove' : 'keep'
   }
   return local === undefined && taskAlive ? 'add' : 'keep'
-}
-
-export function sameRecord(a: unknown, b: unknown): boolean {
-  return JSON.stringify(a) === JSON.stringify(b)
 }

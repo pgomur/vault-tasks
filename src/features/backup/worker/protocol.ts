@@ -13,6 +13,7 @@ export interface SealRequest {
   plain: Blob
   password: string
   recoveryKey: RecoveryKeyTransfer | null
+  target: FileSystemFileHandle | null
 }
 
 export interface RecoveryKeyTransfer {
@@ -31,5 +32,5 @@ export type WorkerRequest = SealRequest | OpenRequest
 
 export type WorkerResponse =
   | { id: number; type: 'step'; step: VaultStep }
-  | { id: number; type: 'done'; blob: Blob }
+  | { id: number; type: 'done'; blob: Blob | null }
   | { id: number; type: 'error'; code: VaultErrorCode }

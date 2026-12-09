@@ -66,3 +66,18 @@ describe('last writer wins per field', () => {
     expect(attachmentAction(undefined, { ...file, deleted: 2 }, true)).toBe('keep')
   })
 })
+
+describe('change detection', () => {
+  it('keeps the local record untouched when nothing in the backup is newer', () => {
+    const local = task({ updatedAt: 50, ts: { title: { t: 20, d: 'a' }, status: { t: 20, d: 'a' } } })
+    const older = task({ title: 'Old', updatedAt: 90, ts: { title: { t: 10, d: 'b' }, status: { t: 10, d: 'b' } } })
+    expect(mergeTask(local, older)).toBe(local)
+    expect(mergeTask(local, { ...local, tags: [...local.tags] })).toBe(local)
+  })
+
+  it('only moves updatedAt forward when a field from the backup wins', () => {
+    const local = task({ updatedAt: 50, ts: { title: { t: 20, d: 'a' } } })
+    const merged = mergeTask(local, task({ title: 'New', updatedAt: 60, ts: { title: { t: 30, d: 'b' } } }))
+    expect([merged.title, merged.updatedAt]).toEqual(['New', 60])
+  })
+})

@@ -82,5 +82,5 @@ export interface AttachmentData {
 
 export interface MetaEntry {
   key: 'deviceId' | 'lastExportAt' | 'recoveryKey' | 'importUndo' | 'importUndoAt'
-  value: string | number | ArrayBuffer
+  value: string | number | ArrayBuffer | Blob
 }

@@ -60,6 +60,32 @@ describe('merging a backup', () => {
   })
 })
 
+describe('merging the same backup twice', () => {
+  it('plans no writes the second time', async () => {
+    const id = await createTask({ title: 'Report' }, laptop)
+    await updateTask(id, { priority: 2 }, laptop)
+    const backup = await exportFrom(laptop)
+    await importVault(backup, 'merge', phone)
+    const plan = planMerge(backup.manifest, await localState(phone))
+    expect([plan.tasks, plan.projects, plan.addAttachments, plan.removeAttachments]).toEqual([[], [], [], []])
+  })
+})
+
+describe('keeping subtasks in their parent project', () => {
+  it('moves a subtask created on one device to the project its parent moved to on another', async () => {
+    const home = await createProject({ name: 'Home', color: 'blue' }, laptop)
+    const work = await createProject({ name: 'Work', color: 'red' }, laptop)
+    const parent = await createTask({ title: 'Parent', projectId: home }, laptop)
+    await importVault(await exportFrom(laptop), 'merge', phone)
+    await updateTask(parent, { projectId: work }, laptop)
+    const child = await createTask({ title: 'Child made on phone', parentId: parent }, phone)
+    expect((await phone.tasks.get(child))?.projectId).toBe(home)
+    await importVault(await exportFrom(phone), 'merge', laptop)
+    const merged = await laptop.tasks.bulkGet([parent, child])
+    expect(merged.map((task) => task?.projectId)).toEqual([work, work])
+  })
+})
+
 describe('merging deletions', () => {
   it('erases local files and subtasks of a task deleted forever in the backup', async () => {
     const parent = await createTask({ title: 'Parent' }, laptop)

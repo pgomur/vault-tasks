@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { compressedLength } from '../data/export-size'
+import { compressedLength } from './compress'
 import { randomBytes } from './bytes'
 import { CHUNK_SIZE } from './constants'
 import { createRecoverySeed } from './recovery-v2'

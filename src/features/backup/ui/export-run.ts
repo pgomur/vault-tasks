@@ -3,7 +3,7 @@ import { readVault } from '../data/read-vault'
 import { markExported, type RecoveryInfo, saveRecoveryInfo } from '../data/recovery-store'
 import { sealInWorker } from '../worker/vault-client'
 import type { FlowStep } from './flow-types'
-import type { SaveTarget } from './save-target'
+import { type SaveTarget, saveSealed } from './save-target'
 
 export interface ExportJob {
   password: string
@@ -21,9 +21,9 @@ export async function runExport(job: ExportJob): Promise<void> {
     job.recovery === null
       ? null
       : { ec: job.recovery.publicKey.ec.slice().buffer, kem: job.recovery.publicKey.kem.slice().buffer }
-  const file = await sealInWorker(plain, job.password, recoveryKey, job.onStep)
+  const sealed = await sealInWorker({ plain, password: job.password, recoveryKey, target: job.target.file }, job.onStep)
   job.onStep('save')
-  await job.target.write(file)
+  saveSealed(job.target, sealed)
   if (job.recovery !== null && job.isNewRecovery) {
     await saveRecoveryInfo(job.recovery)
   }

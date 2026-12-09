@@ -15,11 +15,62 @@ export function framedLength(compressed: number): number {
   return padme(FRAME_LENGTH + compressed)
 }
 
-export function frame(compressed: Blob): Blob {
+const PADDING_CHUNK = 64 * 1024
+
+function prefixFor(size: number): Bytes {
   const prefix = new Uint8Array(FRAME_LENGTH)
-  new DataView(prefix.buffer).setBigUint64(0, BigInt(compressed.size))
-  const padding = framedLength(compressed.size) - FRAME_LENGTH - compressed.size
-  return new Blob([prefix, compressed, new Uint8Array(padding)])
+  new DataView(prefix.buffer).setBigUint64(0, BigInt(size))
+  return prefix
+}
+
+function source(compressed: ReadableStream<Uint8Array>, size: number) {
+  const reader = compressed.getReader()
+  let seen = 0
+  return {
+    async read(): Promise<Uint8Array | null> {
+      const { done, value } = await reader.read()
+      if (done) {
+        if (seen !== size) {
+          throw new VaultError('corrupt')
+        }
+        return null
+      }
+      seen += value.length
+      if (seen > size) {
+        throw new VaultError('corrupt')
+      }
+      return value
+    },
+    cancel: (reason: unknown) => reader.cancel(reason),
+  }
+}
+
+export function frame(compressed: ReadableStream<Uint8Array>, size: number): ReadableStream<Uint8Array> {
+  const input = source(compressed, size)
+  let padding = framedLength(size) - FRAME_LENGTH - size
+  let started = false
+  return new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      if (!started) {
+        started = true
+        controller.enqueue(prefixFor(size))
+        return
+      }
+      const chunk = await input.read()
+      if (chunk !== null) {
+        controller.enqueue(chunk)
+      } else if (padding > 0) {
+        const length = Math.min(padding, PADDING_CHUNK)
+        padding -= length
+        controller.enqueue(new Uint8Array(length))
+      } else {
+        controller.close()
+      }
+    },
+    cancel(reason) {
+      return input.cancel(reason)
+    },
+  })
 }
 
 class Unframer {

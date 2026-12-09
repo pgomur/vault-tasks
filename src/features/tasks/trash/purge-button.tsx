@@ -2,6 +2,7 @@ import { Trash2 } from 'lucide-react'
 import { type ReactElement, useCallback } from 'react'
 import { Button } from '@/components/ui/button'
 import { purgeTask } from '@/db/trash'
+import { releaseAllBlobs } from '@/lib/download'
 import { useTaskKey } from '@/features/tasks/keys/task-keys-context'
 import { useMessages } from '@/i18n/locale'
 import { ConfirmDialog } from './confirm-dialog'
@@ -14,7 +15,7 @@ export function PurgeButton({ taskId, onPurged }: { taskId: string; onPurged: ()
   const purge = useCallback(() => {
     confirm.setOpen(false)
     onPurged()
-    void purgeTask(taskId)
+    void purgeTask(taskId).then(releaseAllBlobs)
   }, [confirm, onPurged, taskId])
   return (
     <>

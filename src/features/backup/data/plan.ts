@@ -1,7 +1,7 @@
 import { tombstone } from '@/db/trash'
 import type { Attachment, Project, Task } from '@/db/types'
 import type { Manifest } from './manifest-schema'
-import { attachmentAction, mergeProject, mergeTask, sameRecord } from './merge'
+import { attachmentAction, mergeProject, mergeTask } from './merge'
 
 export interface Counts {
   tasks: number
@@ -36,7 +36,7 @@ function changed<R extends { id: string; deleted?: unknown }>(
   for (const next of incoming) {
     const current = local.get(next.id)
     const merged = merge(current, next)
-    if (current === undefined || !sameRecord(current, merged)) {
+    if (merged !== current) {
       records.push(merged)
       const alive = merged.deleted === undefined
       added += current === undefined && alive ? 1 : 0
@@ -57,12 +57,35 @@ function orphanTombstones(finalTasks: ReadonlyMap<string, Task>): Task[] {
   return orphans
 }
 
+function isAlive(task: Task | undefined): task is Task {
+  return task !== undefined && task.deleted === undefined
+}
+
+function childrenToAlign(finalTasks: ReadonlyMap<string, Task>): Task[] {
+  const aligned: Task[] = []
+  for (const task of finalTasks.values()) {
+    const parent = task.parentId === null ? undefined : finalTasks.get(task.parentId)
+    if (task.deleted === undefined && isAlive(parent) && parent.projectId !== task.projectId) {
+      const stamp = parent.ts.projectId ?? { t: parent.updatedAt, d: '' }
+      aligned.push({
+        ...task,
+        projectId: parent.projectId,
+        ts: { ...task.ts, projectId: stamp },
+        updatedAt: Math.max(task.updatedAt, stamp.t),
+      })
+    }
+  }
+  return aligned
+}
+
 function mergedTasks(manifest: Manifest, local: LocalState): ReturnType<typeof changed<Task>> {
   const { records } = changed(manifest.tasks, local.tasks, mergeTask)
   const byId = new Map(records.map((task) => [task.id, task] as const))
-  const orphans = orphanTombstones(new Map([...local.tasks, ...byId]))
-  for (const orphan of orphans) {
+  for (const orphan of orphanTombstones(new Map([...local.tasks, ...byId]))) {
     byId.set(orphan.id, orphan)
+  }
+  for (const child of childrenToAlign(new Map([...local.tasks, ...byId]))) {
+    byId.set(child.id, child)
   }
   const final = [...byId.values()]
   return {
@@ -70,10 +93,6 @@ function mergedTasks(manifest: Manifest, local: LocalState): ReturnType<typeof c
     added: final.filter((task) => !local.tasks.has(task.id) && task.deleted === undefined).length,
     updated: final.filter((task) => local.tasks.has(task.id)).length,
   }
-}
-
-function isAlive(task: Task | undefined): boolean {
-  return task !== undefined && task.deleted === undefined
 }
 
 export function planMerge(manifest: Manifest, local: LocalState): MergePlan {

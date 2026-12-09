@@ -5,7 +5,8 @@ import { readHeader } from '../vtsk/header'
 import type { VaultHeader } from '../vtsk/header-schema'
 import type { VaultSecret } from '../worker/protocol'
 import { errorCode, type FlowStep } from './flow-types'
-import { applyBackup, type BackupReview, openBackup } from './import-run'
+import { applyBackup } from './apply-backup'
+import { type BackupReview, openBackup } from './import-run'
 
 export interface BackupSource {
   file: Blob

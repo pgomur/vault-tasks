@@ -1,10 +1,9 @@
 import { Download, ExternalLink, FileText, X } from 'lucide-react'
 import { type ReactElement, useCallback } from 'react'
 import { Button } from '@/components/ui/button'
-import { removeAttachment } from '@/db/attachments'
 import type { Attachment } from '@/db/types'
 import { useMessages } from '@/i18n/locale'
-import { downloadAttachment, openAttachment } from './attachment-actions'
+import { deleteAttachment, downloadAttachment, openAttachment } from './attachment-actions'
 import { formatBytes } from '@/lib/format-bytes'
 import { canOpen } from './attachment-utils'
 import { useImagePreview } from './use-attachments'
@@ -31,8 +30,8 @@ function AttachmentButtons({ attachment, readOnly }: { attachment: Attachment; r
     void downloadAttachment(attachment)
   }, [attachment])
   const remove = useCallback(() => {
-    void removeAttachment(attachment.id)
-  }, [attachment.id])
+    void deleteAttachment(attachment)
+  }, [attachment])
   return (
     <span className="text-muted-foreground flex shrink-0 items-center">
       {canOpen(attachment.type) ? (

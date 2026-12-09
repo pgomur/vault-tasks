@@ -19,7 +19,7 @@ function label(response: WorkerResponse): string {
 
 function blobOf(responses: readonly WorkerResponse[]): Blob {
   const last = responses.at(-1)
-  if (last?.type !== 'done') {
+  if (last?.type !== 'done' || last.blob === null) {
     throw new Error(`Unexpected response ${JSON.stringify(last)}`)
   }
   return last.blob
@@ -35,6 +35,7 @@ describe('vault worker handler', () => {
       plain,
       password: 'pw',
       recoveryKey: { ec: publicKey.ec.slice().buffer, kem: publicKey.kem.slice().buffer },
+      target: null,
     })
     expect(sealed.map((response) => label(response))).toEqual(['key', 'encrypt', 'verify', 'done'])
     const file = blobOf(sealed)

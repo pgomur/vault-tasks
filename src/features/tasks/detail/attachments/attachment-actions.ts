@@ -1,6 +1,6 @@
-import { attachmentBlob } from '@/db/attachments'
+import { attachmentBlob, removeAttachment } from '@/db/attachments'
 import type { Attachment } from '@/db/types'
-import { downloadBlob, withObjectUrl } from '@/lib/download'
+import { downloadBlob, openBlob, releaseBlob } from '@/lib/download'
 import { canOpen } from './attachment-utils'
 
 export async function openAttachment(attachment: Attachment): Promise<void> {
@@ -12,9 +12,7 @@ export async function openAttachment(attachment: Attachment): Promise<void> {
     downloadBlob(blob, attachment.name)
     return
   }
-  withObjectUrl(blob, (url) => {
-    window.open(url, '_blank', 'noopener')
-  })
+  openBlob(attachment.id, blob)
 }
 
 export async function downloadAttachment(attachment: Attachment): Promise<void> {
@@ -22,4 +20,9 @@ export async function downloadAttachment(attachment: Attachment): Promise<void> 
   if (blob !== null) {
     downloadBlob(blob, attachment.name)
   }
+}
+
+export async function deleteAttachment(attachment: Attachment): Promise<void> {
+  await removeAttachment(attachment.id)
+  releaseBlob(attachment.id)
 }

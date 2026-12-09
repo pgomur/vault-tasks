@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { Project } from '@/db/types'
-import { CalendarView } from '@/features/tasks/calendar/calendar-view'
+import { LazyCalendarView } from '@/features/tasks/calendar/lazy-calendar-view'
 import { useCalendarMode } from '@/features/tasks/calendar/calendar-mode'
 import { HomeChartsSlot } from '@/features/tasks/home/home-charts-slot'
 import { TaskContent } from './task-content'
@@ -21,7 +21,7 @@ export function TaskViewBody({ view, model, detailOpen, onCreateOn, ...shared }:
   const calendarMode = useCalendarMode()
   if (view.kind === 'upcoming') {
     return (
-      <CalendarView
+      <LazyCalendarView
         mode={calendarMode}
         projects={shared.projects}
         today={shared.today}
