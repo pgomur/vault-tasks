@@ -51,8 +51,9 @@ export async function addAttachments(
   return { added, tooLarge }
 }
 
-export function listAttachments(taskId: string, database: VaultDB = db): Promise<Attachment[]> {
-  return database.attachments.where('taskId').equals(taskId).sortBy('createdAt')
+export async function listAttachments(taskId: string, database: VaultDB = db): Promise<Attachment[]> {
+  const all = await database.attachments.where('taskId').equals(taskId).sortBy('createdAt')
+  return all.filter((attachment) => attachment.deleted === undefined)
 }
 
 export async function attachmentBlob(attachment: Attachment, database: VaultDB = db): Promise<Blob | null> {
@@ -62,7 +63,7 @@ export async function attachmentBlob(attachment: Attachment, database: VaultDB =
 
 export async function removeAttachment(id: string, database: VaultDB = db): Promise<void> {
   await database.transaction('rw', [database.attachments, database.attachmentData], async () => {
-    await database.attachments.delete(id)
+    await database.attachments.update(id, { deleted: Date.now() })
     await database.attachmentData.delete(id)
   })
 }

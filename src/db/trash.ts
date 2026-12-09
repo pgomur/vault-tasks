@@ -18,7 +18,7 @@ function withTrash(task: Task, trashedAt: number | null, stamp: Stamp): Task {
   return { ...task, trashedAt, ts: { ...task.ts, trashedAt: stamp }, updatedAt: stamp.t }
 }
 
-function tombstone(id: string, stamp: Stamp): Task {
+export function tombstone(id: string, stamp: Stamp): Task {
   return {
     id,
     projectId: null,

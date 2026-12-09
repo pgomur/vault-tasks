@@ -51,6 +51,7 @@ describe('attachments', () => {
     await removeAttachment(first.id, database)
     expect(await listAttachments(id, database)).toHaveLength(1)
     expect(await database.attachmentData.count()).toBe(1)
+    expect((await database.attachments.get(first.id))?.deleted).toEqual(expect.any(Number))
   })
 
   it('does not attach to missing tasks and removes files when the task is deleted', async () => {

@@ -72,6 +72,7 @@ export interface Attachment {
   type: string
   size: number
   createdAt: number
+  deleted?: number
 }
 
 export interface AttachmentData {
@@ -80,6 +81,6 @@ export interface AttachmentData {
 }
 
 export interface MetaEntry {
-  key: 'deviceId' | 'lastExportAt'
-  value: string | number
+  key: 'deviceId' | 'lastExportAt' | 'recoveryKey' | 'importUndo' | 'importUndoAt'
+  value: string | number | ArrayBuffer
 }
