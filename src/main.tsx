@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { RouterProvider } from '@tanstack/react-router'
 import { ensurePersistentStorage } from '@/lib/storage'
 import { registerServiceWorker } from '@/lib/sw'
+import { startBackupHousekeeping } from '@/features/backup/data/housekeeping'
 import { applyLocale } from '@/i18n/locale'
 import { applyTheme } from '@/lib/theme'
 import { installDefaultPolicy } from '@/lib/trusted-types'
@@ -14,6 +15,7 @@ installDefaultPolicy()
 applyTheme()
 applyLocale()
 void ensurePersistentStorage()
+startBackupHousekeeping(Date.now())
 if (import.meta.env.PROD) {
   registerServiceWorker()
 }

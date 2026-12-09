@@ -1,3 +1,4 @@
+import { trackUpdates } from './sw-update'
 import { createPolicy } from './trusted-types'
 
 const SW_URL = './sw.js'
@@ -15,7 +16,13 @@ export function registerServiceWorker(): void {
     },
   })
   const url = policy === undefined ? SW_URL : policy.createScriptURL(SW_URL)
-  navigator.serviceWorker.register(url, { scope: './' }).catch((err: unknown) => {
-    console.error('Service worker registration failed', err)
-  })
+  navigator.serviceWorker.register(url, { scope: './' }).then(
+    (registration) => {
+      trackUpdates(registration, navigator.serviceWorker)
+      return registration
+    },
+    (err: unknown) => {
+      console.error('Service worker registration failed', err)
+    },
+  )
 }
