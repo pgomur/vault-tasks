@@ -1,31 +1,25 @@
 import { attachmentBlob } from '@/db/attachments'
 import type { Attachment } from '@/db/types'
+import { downloadBlob, withObjectUrl } from '@/lib/download'
+import { canOpen } from './attachment-utils'
 
-const REVOKE_AFTER_MS = 60_000
-
-async function withUrl(attachment: Attachment, apply: (url: string) => void): Promise<void> {
+export async function openAttachment(attachment: Attachment): Promise<void> {
   const blob = await attachmentBlob(attachment)
   if (blob === null) {
     return
   }
-  const url = URL.createObjectURL(blob)
-  apply(url)
-  window.setTimeout(() => {
-    URL.revokeObjectURL(url)
-  }, REVOKE_AFTER_MS)
-}
-
-export function openAttachment(attachment: Attachment): Promise<void> {
-  return withUrl(attachment, (url) => {
+  if (!canOpen(attachment.type)) {
+    downloadBlob(blob, attachment.name)
+    return
+  }
+  withObjectUrl(blob, (url) => {
     window.open(url, '_blank', 'noopener')
   })
 }
 
-export function downloadAttachment(attachment: Attachment): Promise<void> {
-  return withUrl(attachment, (url) => {
-    const link = document.createElement('a')
-    link.href = url
-    link.download = attachment.name
-    link.click()
-  })
+export async function downloadAttachment(attachment: Attachment): Promise<void> {
+  const blob = await attachmentBlob(attachment)
+  if (blob !== null) {
+    downloadBlob(blob, attachment.name)
+  }
 }

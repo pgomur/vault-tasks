@@ -110,6 +110,7 @@ async function load(): Promise<void> {
   done = [...index.done]
   trashed = [...index.trashed]
   aggregates = emptyAggregates()
+  byId.clear()
   for (const task of all) {
     byId.set(task.id, task)
     contribute(aggregates, task, 1)
@@ -131,11 +132,25 @@ async function refresh(ids: string[]): Promise<void> {
 
 const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(CHANNEL_NAME)
 
+const RELOAD_MESSAGE = 'reload'
+
+function reload(): Promise<void> {
+  loading = load()
+  return loading
+}
+
 channel?.addEventListener('message', (event: MessageEvent<unknown>) => {
-  if (isIdList(event.data)) {
+  if (event.data === RELOAD_MESSAGE) {
+    void reload()
+  } else if (isIdList(event.data)) {
     void refresh(event.data)
   }
 })
+
+export function reloadTasks(): Promise<void> {
+  channel?.postMessage(RELOAD_MESSAGE)
+  return reload()
+}
 
 onTasksWritten((database, tasks) => {
   if (database !== db) {
