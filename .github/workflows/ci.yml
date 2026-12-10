@@ -1,4 +1,4 @@
-name: CI y despliegue
+name: CI and deploy
 
 on:
   push:
@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   check:
-    name: Lint, tipos, tests y build
+    name: Lint, types, tests and build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -38,7 +38,7 @@ jobs:
           path: dist
 
   deploy:
-    name: Desplegar en GitHub Pages
+    name: Deploy to GitHub Pages
     needs: check
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest

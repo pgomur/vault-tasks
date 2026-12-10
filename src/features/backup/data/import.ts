@@ -7,7 +7,7 @@ import { gunzip, gzip, readVault } from './read-vault'
 
 async function saveUndo(database: VaultDB): Promise<() => Promise<void>> {
   const now = Date.now()
-  const snapshot = await gzip(buildPayload(await readVault(database), now))
+  const snapshot = await (await gzip(buildPayload(await readVault(database), now))).arrayBuffer()
   return async () => {
     await database.meta.bulkPut([
       { key: 'importUndo', value: snapshot },

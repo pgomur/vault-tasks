@@ -111,6 +111,7 @@ describe('replacing with a backup', () => {
     expect(await titles(phone)).toEqual(['Laptop task'])
     expect(await phone.projects.count()).toBe(0)
     expect(await phone.meta.get('importUndoAt')).toBeDefined()
+    expect((await phone.meta.get('importUndo'))?.value).toBeInstanceOf(ArrayBuffer)
     expect(await undoImport(phone)).toBe(true)
     const after = await exportFrom(phone)
     expect(after.manifest).toEqual(before.manifest)

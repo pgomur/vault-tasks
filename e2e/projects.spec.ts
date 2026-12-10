@@ -24,7 +24,7 @@ test('projects can be edited, reordered, archived and restored', async ({ page, 
   })
   await expect(active.getByRole('link')).toHaveText(['Garden', 'Work'])
 
-  await active.getByRole('button', { name: 'Actions for Garden' }).click()
+  await active.getByRole('button', { name: 'Actions for Garden' }).press('Enter')
   await page.getByRole('menuitem', { name: 'Edit' }).click()
   const dialog = page.getByRole('dialog', { name: 'Edit project' })
   await dialog.getByLabel('Name').fill('Backyard')
