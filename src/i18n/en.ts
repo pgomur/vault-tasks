@@ -252,9 +252,9 @@ export const en = {
   },
   pages: {
     backupsTitle: 'Backups',
-    backupsBody: 'Your data only lives in this browser. Keep an encrypted copy to move it or restore it.',
+    backupsBody: 'Your data only lives in this browser. Keep an encrypted copy so you never lose it.',
     exportTitle: 'Export',
-    exportBody: 'Save all your tasks, projects and files in an encrypted .vtsk file.',
+    exportBody: 'Tasks, projects and files in an encrypted .vtsk file.',
     importTitle: 'Import',
     importBody: 'Restore a .vtsk backup into this browser.',
     settingsTitle: 'Settings',

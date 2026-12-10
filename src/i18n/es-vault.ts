@@ -162,7 +162,7 @@ export const vaultEs: typeof vaultEn = {
     privacy: 'Privacidad',
     privacyBody: 'Sin la contraseña no se puede saber la fecha, de quién es ni el tamaño exacto de su contenido.',
     check: 'Verificación',
-    checkBody: 'Cada copia se abre y se comprueba nada más crearla, antes de guardarla.',
+    checkBody: 'Cada copia se abre y se comprueba nada más crearla. Si falla, se descarta.',
     note: 'Si pierdes la contraseña y la clave de recuperación, la copia no se puede abrir de ninguna forma.',
   },
   erase: {

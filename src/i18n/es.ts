@@ -242,10 +242,9 @@ export const es: Messages = {
   },
   pages: {
     backupsTitle: 'Copias de seguridad',
-    backupsBody:
-      'Tus datos solo viven en este navegador. Guarda una copia cifrada para llevarlos a otro sitio o recuperarlos.',
+    backupsBody: 'Tus datos solo están en este navegador. Haz una copia cifrada para no perderlos.',
     exportTitle: 'Exportar',
-    exportBody: 'Guarda todas tus tareas, proyectos y archivos en un fichero .vtsk cifrado.',
+    exportBody: 'Tareas, proyectos y archivos en un fichero .vtsk cifrado.',
     importTitle: 'Importar',
     importBody: 'Recupera una copia .vtsk en este navegador.',
     settingsTitle: 'Ajustes',

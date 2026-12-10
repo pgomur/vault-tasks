@@ -160,7 +160,7 @@ export const vaultEn = {
     privacy: 'Privacy',
     privacyBody: 'Without the password nobody can tell the date, who it belongs to or the exact size of its content.',
     check: 'Verification',
-    checkBody: 'Every backup is opened and checked right after it is created, before it is saved.',
+    checkBody: 'Every backup is opened and checked right after it is created. If the check fails, it is discarded.',
     note: 'If you lose both the password and the recovery key, the backup cannot be opened in any way.',
   },
   erase: {

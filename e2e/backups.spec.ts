@@ -194,7 +194,11 @@ test('erases every task, project, file and setting from this browser', async ({ 
     localStorage.setItem('vault-tasks:view-mode', 'board')
   })
   await openBackups(page)
-  await expect(page.getByRole('heading', { name: 'How your backups are protected', level: 2 })).toBeVisible()
+  const security = page.getByRole('heading', { name: 'How your backups are protected', level: 2 })
+  await expect(security).toBeVisible()
+  await expect(page.getByText('AES-256-GCM', { exact: false })).toBeHidden()
+  await security.click()
+  await expect(page.getByText('AES-256-GCM', { exact: false })).toBeVisible()
   await page.getByRole('button', { name: 'Erase everything' }).click()
   const dialog = page.getByRole('dialog', { name: 'Erase all data?' })
   await expect(
