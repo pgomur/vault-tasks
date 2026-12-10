@@ -52,29 +52,3 @@ export function TitleField({ task, large = false }: { task: Task; large?: boolea
     </div>
   )
 }
-
-export function NotesField({ task, tall = false }: { task: Task; tall?: boolean }): ReactElement {
-  const m = useMessages()
-  const [draft, onChange] = useDraft(task.notes)
-  const save = useCallback(() => {
-    if (draft !== task.notes) {
-      void updateTask(task.id, { notes: draft })
-    }
-  }, [draft, task.id, task.notes])
-  return (
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor={`notes-${task.id}`} className="text-muted-foreground text-xs">
-        {m.detail.notes}
-      </Label>
-      <Textarea
-        id={`notes-${task.id}`}
-        rows={4}
-        value={draft}
-        onChange={onChange}
-        onBlur={save}
-        placeholder={m.detail.notesPlaceholder}
-        className={cn('resize-y', tall && 'min-h-72')}
-      />
-    </div>
-  )
-}

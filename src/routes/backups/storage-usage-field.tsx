@@ -1,5 +1,4 @@
 import { type ReactElement, useEffect, useMemo, useState } from 'react'
-import { Field, FieldTitle } from '@/components/ui/field'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatBytes } from '@/lib/format-bytes'
 import { useMessages } from '@/i18n/locale'
@@ -26,7 +25,7 @@ function UsageBar({ estimate }: { estimate: Estimate }): ReactElement {
     [estimate],
   )
   return (
-    <span aria-hidden="true" className="bg-muted block h-1.5 w-full overflow-hidden rounded-full sm:w-72">
+    <span aria-hidden="true" className="bg-muted block h-2 w-full overflow-hidden rounded-full">
       <span className="bg-brand block h-full rounded-full" style={width} />
     </span>
   )
@@ -39,19 +38,18 @@ export function StorageUsageField(): ReactElement {
     void readEstimate().then(setEstimate)
   }, [])
   const locale = m.dates.locale
+  const ready = estimate !== 'loading' && estimate !== null
   return (
-    <Field orientation="responsive">
-      <FieldTitle>{m.storage.storageUsed}</FieldTitle>
-      <div className="text-muted-foreground flex flex-col gap-2 text-sm sm:items-end">
-        {estimate === 'loading' ? LOADING : null}
-        {estimate === null ? m.storage.storageUnknown : null}
-        {estimate === 'loading' || estimate === null ? null : (
-          <>
-            <span>{m.storage.storageOf(formatBytes(estimate.usage, locale), formatBytes(estimate.quota, locale))}</span>
-            <UsageBar estimate={estimate} />
-          </>
-        )}
+    <div className="flex flex-col gap-2">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-sm font-medium">{m.storage.storageUsed}</span>
+        <div className="text-muted-foreground text-sm tabular-nums">
+          {estimate === 'loading' ? LOADING : null}
+          {estimate === null ? m.storage.storageUnknown : null}
+          {ready ? m.storage.storageOf(formatBytes(estimate.usage, locale), formatBytes(estimate.quota, locale)) : null}
+        </div>
       </div>
-    </Field>
+      {ready ? <UsageBar estimate={estimate} /> : null}
+    </div>
   )
 }

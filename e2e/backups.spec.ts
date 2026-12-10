@@ -47,9 +47,10 @@ async function exportBackup(page: Page): Promise<{ file: string; code: string }>
 }
 
 async function importBackup(page: Page, file: string, secret: { recovery?: string; password?: string }): Promise<void> {
+  const chooser = page.waitForEvent('filechooser')
   await page.getByRole('button', { name: 'Import', exact: true }).click()
+  await (await chooser).setFiles(file)
   const dialog = page.getByRole('dialog', { name: 'Import backup' })
-  await dialog.getByLabel('Choose file').setInputFiles(file)
   await dialog.getByLabel('Password', { exact: true }).fill('not the password')
   await dialog.getByRole('button', { name: 'Unlock' }).click()
   await expect(dialog.getByText('That password or recovery key does not open this backup.')).toBeVisible()
@@ -174,9 +175,10 @@ test('a new recovery key only opens backups made after it', async ({ page, cspVi
 
   await importBackup(page, second, { recovery: code })
   await page.getByRole('dialog', { name: 'Import backup' }).getByRole('button', { name: 'Cancel' }).click()
+  const chooser = page.waitForEvent('filechooser')
   await page.getByRole('button', { name: 'Import', exact: true }).click()
+  await (await chooser).setFiles(first.file)
   const importer = page.getByRole('dialog', { name: 'Import backup' })
-  await importer.getByLabel('Choose file').setInputFiles(first.file)
   await importer.getByRole('button', { name: 'Use recovery key' }).click()
   await importer.getByLabel('Recovery key').fill(code)
   await importer.getByRole('button', { name: 'Unlock' }).click()

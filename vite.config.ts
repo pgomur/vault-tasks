@@ -53,7 +53,9 @@ export default defineConfig({
       workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
     }),
   ],
-  resolve: { alias: { '@': path.resolve(import.meta.dirname, './src') } },
+  resolve: {
+    alias: [{ find: '@', replacement: path.resolve(import.meta.dirname, './src') }],
+  },
   test: {
     include: ['src/**/*.test.ts', 'config/**/*.test.ts'],
     environment: 'node',

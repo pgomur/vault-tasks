@@ -36,9 +36,10 @@ test('writes the encrypted backup straight into the file chosen in the save dial
   const path = testInfo.outputPath('chosen.vtsk')
   await writeFile(path, Uint8Array.from(bytes))
 
+  const chooser = page.waitForEvent('filechooser')
   await page.getByRole('button', { name: 'Import', exact: true }).click()
+  await (await chooser).setFiles(path)
   const importer = page.getByRole('dialog', { name: 'Import backup' })
-  await importer.getByLabel('Choose file').setInputFiles(path)
   await importer.getByLabel('Password', { exact: true }).fill(PASSWORD)
   await importer.getByRole('button', { name: 'Unlock' }).click()
   await expect(importer.getByText('The backup contains 1 task · 0 projects · 0 files.')).toBeVisible()

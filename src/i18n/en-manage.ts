@@ -85,7 +85,6 @@ export const selectionEn = {
 
 export const storageEn = {
   title: 'Data in this browser',
-  hint: 'Everything is stored only in this browser.',
   storageUsed: 'Space used',
   storageOf: (used: string, quota: string): string => `${used} of ${quota}`,
   storageUnknown: 'Not available in this browser',

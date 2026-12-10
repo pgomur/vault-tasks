@@ -4,30 +4,28 @@ import type { DialogState } from './use-dialog-state'
 
 interface BackupDialogsProps {
   exporting: DialogState
-  importing: DialogState
   renewing: DialogState
-  launched: Blob | null
-  clearLaunched: () => void
+  importFile: Blob | null
+  importOpen: boolean
+  onImportClosed: () => void
 }
 
 export function BackupDialogs({
   exporting,
-  importing,
   renewing,
-  launched,
-  clearLaunched,
+  importFile,
+  importOpen,
+  onImportClosed,
 }: BackupDialogsProps): ReactElement {
-  const { onOpenChange: setImportOpen } = importing
   const { onOpenChange: setRenewOpen } = renewing
   const { show: showExport } = exporting
   const onImportOpenChange = useCallback(
     (open: boolean) => {
-      setImportOpen(open)
       if (!open) {
-        clearLaunched()
+        onImportClosed()
       }
     },
-    [clearLaunched, setImportOpen],
+    [onImportClosed],
   )
   const exportNow = useCallback(() => {
     setRenewOpen(false)
@@ -36,13 +34,9 @@ export function BackupDialogs({
   return (
     <>
       {exporting.mounted ? <LazyExportDialog open={exporting.open} onOpenChange={exporting.onOpenChange} /> : null}
-      {importing.mounted || launched !== null ? (
-        <LazyImportDialog
-          open={importing.open || launched !== null}
-          initialFile={launched}
-          onOpenChange={onImportOpenChange}
-        />
-      ) : null}
+      {importFile === null ? null : (
+        <LazyImportDialog open={importOpen} initialFile={importFile} onOpenChange={onImportOpenChange} />
+      )}
       {renewing.mounted ? (
         <LazyRenewKeyDialog open={renewing.open} onOpenChange={renewing.onOpenChange} onExportNow={exportNow} />
       ) : null}

@@ -90,7 +90,6 @@ export const selectionEs: Messages['selection'] = {
 
 export const storageEs: Messages['storage'] = {
   title: 'Datos de este navegador',
-  hint: 'Todo se guarda solo en este navegador.',
   storageUsed: 'Espacio usado',
   storageOf: (used: string, quota: string): string => `${used} de ${quota}`,
   storageUnknown: 'No disponible en este navegador',
