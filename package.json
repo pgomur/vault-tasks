@@ -29,7 +29,7 @@
     "@noble/curves": "^2.5.0",
     "@noble/post-quantum": "^0.8.0",
     "@tanstack/react-router": "^1.170.46",
-    "@tanstack/react-virtual": "^3.14.28",
+    "@tanstack/react-virtual": "^3.14.32",
     "@zxcvbn-ts/core": "^4.3.0",
     "@zxcvbn-ts/language-common": "^4.2.0",
     "@zxcvbn-ts/language-en": "^4.1.2",
